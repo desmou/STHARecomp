@@ -7,7 +7,8 @@ image is part of the port.
 
 > **Early work. There is nothing to download and play yet.** The game starts, its movies and title
 > run, a new game begins, and the opening's scenes and the first mine play, on translated code. See
-> [Status](#status) for what has not been looked at.
+> [Status](#status) for what has not been looked at. A launcher that builds the game from your disc
+> is made from this repository ([The launcher](#the-launcher)), but no release of it has been made.
 
 **No game files are included.** You need a disc image you made from your own *Shining the Holy Ark*
 (USA) Saturn disc. This project cannot help you find game files.
@@ -50,6 +51,20 @@ Not looked at yet: battles (none came up in the first mine in about ten minutes 
 towns, every dungeon after the first, bosses, saves, the CD audio track. The graphics card leaves out
 some of the VDP1's drawing modes that the game asks for (shadow, half transparency): where they show,
 if anywhere, is not known yet.
+
+## The launcher
+
+`python launcher/package.py` makes one program for Windows and one for Linux that carry this
+repository's sources, build the game from your own disc on your PC (in about five minutes, with the
+build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
+release will hold, with `recomplauncher.json` for [RecompLauncher](https://recomplauncher.com). The
+setup they run is `scripts/prepare_windows.ps1` or `scripts/prepare_linux.sh`, which bring the build
+tools and run `scripts/build_game.py`:
+
+```sh
+scripts\prepare_windows.cmd --game "D:\Discs\Shining the Holy Ark (USA).cue" --build-root "D:\Games\HolyArk"
+scripts/prepare_linux.sh --game "/path/to/Shining the Holy Ark (USA).cue" --build-root ~/Games/HolyArk
+```
 
 ## Building
 
@@ -103,6 +118,9 @@ to `build/holyark/`. Both are made from the game and are never committed.
 | `satrecomp/` | A copy of the toolkit, made by its `tools/sync-toolkit.sh`. Never changed here: changes go to the toolkit's own repository and are copied in. `satrecomp/COMMIT` says which commit it is. |
 | `tools/dev.py` | The build steps for a system without make |
 | `tools/audit.sh` | Checks that nothing from the game is committed |
+| `scripts/` | A player's setup: the build tools, then the build from the disc (`build_game.py`) |
+| `launcher/` | The launchers for Windows and Linux, and `package.py`, which makes them |
+| `recomplauncher.json` | What RecompLauncher needs to know to set the game up and start it |
 
 ## License
 
