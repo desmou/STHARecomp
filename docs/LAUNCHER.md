@@ -40,7 +40,7 @@ into each is the files git tracks here that a player's build or the Read me butt
    program with a `Data` folder beside it already is portable and does not ask.
 2. Clicks **Choose disc…** and picks the image of their Shining the Holy Ark (USA) Saturn disc: its
    `.cue` file with the `.bin` files beside it, or an `.iso`.
-3. Waits while the game is built: about five minutes on a fast PC, most of it the game playing its
+3. Waits while the game is built: about six minutes on a fast PC, most of it the game playing its
    input recording to find its code (`scripts/build_game.py`). The window shows how far it is.
 4. Clicks **Play**.
 

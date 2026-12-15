@@ -86,7 +86,7 @@ if anywhere, is not known yet.
 ## The launcher
 
 `python launcher/package.py` makes one program for Windows and one for Linux that carry this
-repository's sources, build the game from your own disc on your PC (in about five minutes, with the
+repository's sources, build the game from your own disc on your PC (in about six minutes, with the
 build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
 [release](https://github.com/desmou/STHARecomp/releases) holds, with `recomplauncher.json` for
 [RecompLauncher](https://recomplauncher.com). The
