@@ -1,0 +1,113 @@
+# Shining the Holy Ark Recomp
+
+An unofficial native PC port, in progress, of the Sega Saturn game *Shining the Holy Ark* (USA, 1997),
+made by static recompilation on [satrecomp](https://github.com/tmcleroy/satrecomp). The game's SH-2
+code is translated to C++ ahead of time and runs on satrecomp's own machine: no emulator and no BIOS
+image is part of the port.
+
+> **Early work. There is nothing to download and play yet.** The game starts, its movies and title
+> run, a new game begins, and the opening's scenes and the first mine play, on translated code. See
+> [Status](#status) for what has not been looked at.
+
+**No game files are included.** You need a disc image you made from your own *Shining the Holy Ark*
+(USA) Saturn disc. This project cannot help you find game files.
+
+## The disc
+
+| Header field | Value |
+| --- | --- |
+| Product number | `MK-81306` |
+| Version | `V1.003` |
+| Release date | `19970521` |
+| Area | `U` |
+| Tracks | track 1 data (MODE1/2352), track 2 audio |
+
+Other releases (Japan's and Europe's) are not what this is made from and have not been tried.
+
+## Status
+
+Seen in runs with no window, driven by the input recording in `games/holyark/movies/`. Nobody has
+played it in a window or listened to it yet.
+
+| | |
+| --- | --- |
+| Start-up | Starts with no BIOS image; reads the disc's files and the program's overlays as the game loads them. |
+| Movies | The Sonic! Software Planning logo, the opening movie and the movie in the opening's scenes play, with sound. |
+| Title and new game | The title screen, the message for a new game and the name entry look right. |
+| The game | The opening's 3D scenes and their talk play, then the first mine in the first-person view: walking, turning, looking at what is ahead, the menu and the party's status. |
+| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for 9,000 frames, and two runs alike. |
+| Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
+| Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
+
+What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
+
+- The CD drive's "set filter range" command, which the game's movie player gives before each movie
+  (without it the game waited for ever after "Now Loading").
+- Mosaic of 1 by 1 dots, which the game leaves switched on for its 3D floor and a background layer,
+  no longer counted as left undone (it changes nothing).
+
+Not looked at yet: battles (none came up in the first mine in about ten minutes of wandering),
+towns, every dungeon after the first, bosses, saves, the CD audio track. The graphics card leaves out
+some of the VDP1's drawing modes that the game asks for (shadow, half transparency): where they show,
+if anywhere, is not known yet.
+
+## Building
+
+You need CMake, Ninja, Python 3, a GCC or clang C++20 compiler (MinGW-w64 on Windows; not MSVC),
+SDL 3 and zlib. Tell the build where your disc image is, in a file `local.mk` that git ignores:
+
+```make
+DISC = C:/path/to/Shining the Holy Ark (USA).cue
+```
+
+A fresh tree has no translated code, because that is made from your disc. The first build runs
+everything in the interpreter; running it records the code that runs, and the next build has that
+translated. Code that no run reached still runs, in the interpreter.
+
+Without make (plain Windows), `tools/dev.py` does all of it, and then builds the toolkit's launcher
+(your disc image, settings, controllers, Play):
+
+```sh
+python tools/dev.py prepare
+python tools/dev.py launcher
+```
+
+or step by step:
+
+```sh
+python tools/dev.py build
+python tools/dev.py record -- --headless --frames 27000 --movie games/holyark/movies/title_and_opening.txt
+python tools/dev.py build
+python tools/dev.py check 9000 games/holyark/movies/title_and_opening.txt
+python tools/dev.py run
+```
+
+With make (Linux, macOS, MSYS2):
+
+```sh
+make                                          # build/holyark/holyark (interpreter only at first)
+make record ARGS="--headless --frames 27000 --movie games/holyark/movies/title_and_opening.txt"
+make                                          # translate what was recorded, and rebuild
+make check FRAMES=9000 MOVIE=games/holyark/movies/title_and_opening.txt
+make run                                      # play, in a window
+```
+
+Generated files go to `work/holyark/` (the block database, the translated C++, saves) and builds
+to `build/holyark/`. Both are made from the game and are never committed.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `games/holyark/` | `game.cfg` (the disc this is made from), `src/` (what the port has of its own) and `movies/` (input recordings for recording code and for the checks) |
+| `satrecomp/` | A copy of the toolkit, made by its `tools/sync-toolkit.sh`. Never changed here: changes go to the toolkit's own repository and are copied in. `satrecomp/COMMIT` says which commit it is. |
+| `tools/dev.py` | The build steps for a system without make |
+| `tools/audit.sh` | Checks that nothing from the game is committed |
+
+## License
+
+GPL-3.0-only (see [LICENSE](LICENSE)); third-party code is listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+This project is not affiliated with, endorsed by or sponsored by Sega or Camelot. *Shining the Holy
+Ark* and *Sega Saturn* are trademarks of Sega. Developed with AI assistance (Claude).
