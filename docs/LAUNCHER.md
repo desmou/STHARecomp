@@ -6,7 +6,7 @@ One program, `Shining-the-Holy-Ark-Recomp-Windows-x64.exe` on Windows and
 `Shining-the-Holy-Ark-Recomp-Linux-x64` on Linux, that carries this repository's sources, has the game
 built from your own disc on your PC, and starts it. Nothing of the game is in it. It is
 [Mega Man 8 Recomp](https://github.com/desmou/MM8Recomp)'s launcher, by the same maintainer, with that
-game's own options taken out (its other discs, movies, voices, widescreen and smooth motion); that one's
+game's own options taken out (its other discs, movies, voices and smooth motion); that one's
 window and packaging code came from [Command Mission Recomp](https://github.com/desmou/MMXCMRecomp)'s.
 The Linux one has the same window, pages and files; what is its own is in [On Linux](#on-linux).
 
@@ -101,7 +101,8 @@ buttons.
 ## The pages
 
 - **Home**: Choose disc…, Build game or Play, whichever is next, and how far a build is.
-- **Options**: starting in full screen. It is used the next time the game starts. The rest of the
+- **Options**: widescreen (marked experimental: [WIDESCREEN.md](WIDESCREEN.md)) and starting in full
+  screen. They are used the next time the game starts. The rest of the
   options (the picture, the sound, run-ahead, the keys and gamepads) are in the port's own menu, which
   Esc opens while playing.
 - **Controls**: what each Saturn button is on a keyboard and on a gamepad.
@@ -122,7 +123,7 @@ Build page that it does not update itself. Updates are turned on with the first 
 ```text
 --install
 --prepare-content [--game=DISC] [--rebuild]
---play [--game=DISC] [--fullscreen|--windowed] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
+--play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--scaling=menu|sharp|whole|smooth] [--vsync=off|on]
 ```
 
 `--install` installs the program for this Windows user (on Linux, for this user as Install does), with no
@@ -135,7 +136,7 @@ folder RecompLauncher names takes the place of `Data`.
 [`recomplauncher.json`](../recomplauncher.json), at the top of this repository, tells
 [RecompLauncher](https://recomplauncher.com) all of this: what to ask the player for (the Saturn disc),
 the setup step, how to start the game, where saves, settings and logs are, and the options it shows
-(window, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
+(window, aspect ratio, scaling, VSync). It has no `dumps` entry (the disc's record for RecompLauncher's verified badge)
 yet: that is to be Redump's record of the data track, checked against Redump itself. It reaches players
 only in the release zip and the Linux tarball. Its `start` and `prepare` name both programs, and each
 system runs its own. Its `prepare.done` names the folder a build is made in, which changes whenever what

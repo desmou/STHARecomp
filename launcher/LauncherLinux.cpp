@@ -64,7 +64,7 @@ const char* const releases = "https://github.com/desmou/STHARecomp/releases/late
 
 struct Options {
     fs::path disc;
-    bool fullscreen = false;
+    bool widescreen = false, fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth
     int vsync = -1, scaling = -1;
 };
@@ -171,11 +171,13 @@ Options read_options() {
         const std::string key = line.substr(0, equals), value = line.substr(equals + 1);
         if (key == "disc") o.disc = value;
         else if (key == "fullscreen") o.fullscreen = value == "1";
+        else if (key == "widescreen") o.widescreen = value == "1";
     }
     return o;
 }
 void save_options() {
-    write_setting(data / "launcher.ini", "disc=" + options.disc.string() + "\nfullscreen=" + (options.fullscreen ? "1" : "0") + "\n");
+    write_setting(data / "launcher.ini", "disc=" + options.disc.string() + "\nfullscreen=" + (options.fullscreen ? "1" : "0") +
+                                              "\nwidescreen=" + (options.widescreen ? "1" : "0") + "\n");
 }
 bool have_disc(const Options& o) {
     std::error_code ec;
@@ -358,6 +360,7 @@ std::vector<std::string> game(const Options& o) {
     // (its own files are named from the Data folder, which it is started in)
     std::vector<std::string> args{game_program(region).string(), "--disc", fs::absolute(o.disc).string(), "--backup",
                                   "saves/backup.bin", "--settings", "settings.ini"};
+    if (o.widescreen) args.emplace_back("--widescreen");
     if (o.fullscreen) args.emplace_back("--fullscreen");
     std::string features;
     if (o.vsync >= 0) features += ",display_vsync=" + std::to_string(o.vsync);
@@ -374,6 +377,7 @@ int play(const std::vector<std::string>& args) {
         if (arg.rfind("--game=", 0) == 0) o.disc = arg.substr(7);
         else if (arg == "--fullscreen") o.fullscreen = true;
         else if (arg == "--windowed") o.fullscreen = false;
+        else if (arg == "--aspect=16:9" || arg == "--aspect=4:3") o.widescreen = arg == "--aspect=16:9";
         else if (arg == "--scaling=menu") o.scaling = -1;
         else if (arg == "--scaling=sharp") o.scaling = 0;
         else if (arg == "--scaling=whole") o.scaling = 1;
@@ -553,7 +557,8 @@ void frame(SDL_Renderer* renderer, float width, float height) {
 
     if (page == Page::Options) {
         bool changed = false;
-        changed |= view::checkbox("Start in full screen", &options.fullscreen, 376, 128, 260, idle);
+        changed |= view::checkbox("Widescreen (16:9, experimental)", &options.widescreen, 376, 128, 245, idle);
+        changed |= view::checkbox("Start in full screen", &options.fullscreen, 657, 128, 260, idle);
         view::label("This is used the next time the game starts. The rest of its options (the picture, the sound, run-ahead, "
                     "the keys and gamepads) are in the port's own menu: press Esc while playing.",
                     376, 176, 560, 66);

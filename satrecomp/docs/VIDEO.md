@@ -143,6 +143,17 @@ the game sends beyond the old edges simply shows:
   in time (Mega Man 8: the erase takes the top 110 lines, a polygon of colour 0 the rest), and cover the
   picture with a colour.
 
+A game that draws its 3D view with the VDP1 inside a user clipping rectangle a few dots in from the picture's
+sides, a frame round the view (Shining the Holy Ark: 8 dots at each side), says how many dots in at most
+(`Game::wideViewClip`). In widescreen such a rectangle is then widened as the picture is, keeping its distance
+from the wide picture's sides, and a frame whose picture has the view is shown wide, as one with the floor is. A
+VDP2 window with a side as close to the picture's side is the view's too (a sky shown only behind the 3D), and
+is widened the same way.
+The rest of the VDP1's work is clipped to the hardware's picture, as on the Saturn, unless it goes across the
+whole of it (a cover of one colour, untextured or a few texels scaled up, that goes across it is stretched over
+the wide picture, so that a game that clears the framebuffer so clears the sides too): the windows, the menus and the gauges stay in the middle 4:3, and what the game leaves beyond the
+picture's edges for a 4:3 screen to hide (pieces of a window waiting to come in) is not seen.
+
 Known limits: the gauges and timer stay where they are (in the middle 4:3); anything the game itself would
 leave out because it is off the 4:3 picture would be missing at the sides (none seen so far); the software
 renderer has no widescreen.

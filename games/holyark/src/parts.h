@@ -4,6 +4,7 @@
 
 namespace holyark {
 
-void RegisterRumble(); // rumble.cpp
+void RegisterWidescreen(); // widescreen.cpp
+void RegisterRumble();     // rumble.cpp
 
 } // namespace holyark

@@ -10,7 +10,7 @@ where each step is, and a step's own section gets what was found.
 | --- | --- | --- |
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
-| 2 | Widescreen (experimental) | Not started |
+| 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
 | 3 | Smooth motion on a 120 Hz screen | Not started |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
@@ -208,6 +208,59 @@ Done when, over the recordings, the 3D views (dungeon, town, battle) fill 16:9 w
 appearing late at the sides (contact sheets of the same frames at 4:3 and at 16:9, side by side), the 2D
 screens are 4:3 between black bars, the check passes with it off, and `docs/WIDESCREEN.md` lists what was
 seen and its known issues, as Mega Man 8's does.
+
+### Found
+
+- **Nothing is culled at the sides.** The 3D is drawn by the second CPU into polygon lists in work RAM
+  (`kPolygonLists`), sent to the VDP1. Each drawing works out a view's centre and size from the clipping
+  rectangle (the routine at `0x0600EC06`) and tests every vertex against it, but the test only marks
+  vertices: a lift that widened that view (tried, then taken out) left the lists of a battle and a scene
+  the same, polygon for polygon (172 and 126), and polygons wholly beyond the 4:3 picture are in them.
+  Found with `SATRECOMP_WRITERS` (which code writes a range of memory) and the VDP1's command tables read
+  from save states.
+- **The view is a user clipping rectangle,** 8,16 to 343,223 of the 352 by 240 picture, not the picture's
+  edges, so the toolkit's widescreen cut the 3D off at the 4:3 picture's sides. The windows, portraits,
+  status and menus are drawn without it, as are pieces of windows the game parks beyond the picture's
+  sides (they showed at the wide sides as green and gold scraps).
+- **The sky** of the scenes outside the mine is a scroll screen in a VDP2 window as wide as the view.
+- **The game clears the picture** each frame with a scaled sprite of one colour over all of it (0,0 to
+  527,359), not with the VDP1's erase. Moved right with everything else it left the wide left side
+  uncleared: old pictures (Rodi's sprite, over and over) stayed there in the fight. It showed only in runs
+  from power-on, as a loaded state starts with a clean framebuffer.
+- **The battles' rooms end** a little beyond the 4:3 picture's sides: no polygon covers the black there.
+- **Where the HUD goes:** the party's status and the battle's command icons are windows across the middle
+  of the picture, not gauges in its corners, so they stay in the middle; neither place was a close call.
+
+### Made
+
+- In the toolkit (clone, branch `stha`; `THIRD_PARTY_NOTICES.md`): `Game::wideViewClip`. A user clipping
+  rectangle that close to the picture's sides is the game's view: it is widened with the picture and the
+  frame shown wide; the VDP1's other work is clipped to the 4:3 picture, but for a cover of one colour that
+  goes across all of it, which is stretched over the wide one; a VDP2 window as wide as the view is widened
+  with it. Nothing changes for a game that does not set it (Mega Man 8).
+- `games/holyark/src/widescreen.cpp` (marks it experimental, sets the view's margin), its findings in
+  `holyark.h`, `docs/WIDESCREEN.md`, the README's list and status table.
+- Widescreen on both launchers' Options page (`--aspect=16:9|4:3`, kept in `launcher.ini`), and Aspect
+  ratio in `recomplauncher.json`'s Display group, as Mega Man 8 has them. The menu's Display page says
+  "Widescreen (experimental)".
+
+### Checked
+
+In runs with no window and no sound, 4:3 and 16:9 from the same start, compared picture by picture
+(contact sheets of the same frames side by side, and by program over every pair):
+
+- The recording from power-on, every 300 frames: 112 frames wide, 19 in 4:3. The 4:3 ones (the logo,
+  the movies, the title, the black between scenes) have black sides and are the 4:3 picture dot for dot.
+- In the wide ones, inside the game's view, the picture is the 4:3 one dot for dot in every frame but
+  where mesh is drawn (one dot over: the picture moves by an odd number of dots) and the long message bar
+  stretched with the picture.
+- The first mine, every second frame over a walk and two turns: the inside of the view is the 4:3 one in
+  every frame, and the sides are no darker than the middle at any point: nothing comes in late.
+- Six random battles in the mine below (save states of our own), every 150 frames: all wide, the corridor
+  at the sides, the status and icons in the middle.
+- With widescreen off, the new build's pictures are those of the build before it, and the check passes
+  for the whole recording.
+- Not seen: a town (none is in a recording: step 0).
 
 ## Step 3: smooth motion on a 120 Hz screen
 

@@ -29,6 +29,7 @@ void RegisterGame() {
             TheGame().frame = CountFrame;
         }
     }
+    holyark::RegisterWidescreen();
     holyark::RegisterRumble(); // (after the line above: it runs that Game::frame too)
 }
 

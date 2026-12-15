@@ -49,4 +49,20 @@ constexpr uint32_t kInBattle = 0x0601F707;
 constexpr uint32_t kBattleLife = 0x060CBD70;
 constexpr uint32_t kBattleLifeSize = 0x0C;
 
+// --- Drawing (the second CPU's) -------------------------------------------------------------------------
+//
+// The game's 3D is drawn by the second SH-2 (its work area at GBR 0x060FFC00): it transforms the vertices and
+// writes the polygons into a list in work RAM (two, used in turn), which goes to the VDP1 by DMA. The 3D is
+// clipped by the VDP1 to a user clipping rectangle, 8,16 to 343,223 of the 352 by 240 picture (a frame of a few
+// dots round the view), whose command is copied from kViewCommands. Each drawing (0x0600EC06) works out from
+// that rectangle a centre and size (GBR+0x94, GBR+0x330) that every vertex is tested against, but the test only
+// marks vertices: in the battles and scenes compared, the same polygons were drawn with a view widened for it as
+// without, polygons wholly beyond the 4:3 picture among them. Nothing is left out for being beyond the picture's
+// sides, so a wide picture needs only the clipping widened (widescreen.cpp). Each list starts with a scaled sprite
+// of one colour over the whole picture and more (0,0 to 527,359), which clears it; an outdoor scene's sky is a
+// scroll screen shown in a window that matches the clipping rectangle. The battles' rooms end a little beyond the
+// 4:3 picture's sides: there is no polygon there to draw.
+constexpr uint32_t kViewCommands = 0x060FFEFC;   // (the user clipping and local origin commands, as sent)
+constexpr uint32_t kPolygonLists[] = {0x060D4658, 0x060DD3D0};
+
 } // namespace holyark

@@ -18,7 +18,7 @@
 // With no arguments it opens its window. For RecompLauncher and for scripts:
 //
 //   --prepare-content [--game=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
-//   --play [--game=DISC] [--fullscreen|--windowed] [--vsync=off|on]
+//   --play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--vsync=off|on]
 //          [--scaling=menu|sharp|whole|smooth]   start the game and wait for it
 //   --screenshot PREFIX [PERCENT] [building]      draw each page into PREFIX-<page>.png; no window is shown
 //   --selftest PREFIX DISC                        set the game up from DISC as a click on Choose disc does, with
@@ -53,12 +53,12 @@ namespace fs = std::filesystem;
 namespace view = launcher_view;
 using view::Page;
 namespace {
-constexpr int id_readme = 101, id_log = 102, id_rebuild = 107, id_folder = 108, id_fullscreen = 115, id_other_disc = 151,
+constexpr int id_readme = 101, id_log = 102, id_rebuild = 107, id_folder = 108, id_widescreen = 114, id_fullscreen = 115, id_other_disc = 151,
               id_update = 122, id_auto_update = 123;
 
 struct Options {
     fs::path disc;
-    bool fullscreen = false;
+    bool widescreen = false, fullscreen = false;
     // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth
     int vsync = -1, scaling = -1;
 };
@@ -75,7 +75,7 @@ bool standard_mode, choosing, reserved;
 Options options;
 Tail latest;
 HWND main_window, status, play_button, choose_disc, build_button, cancel_button;
-HWND fullscreen;
+HWND widescreen, fullscreen;
 HWND rebuild, other_disc, log_button, disc_label, data_label, update_button, auto_update, update_note, folder_button, readme_button;
 HANDLE child = nullptr, setup_job = nullptr;
 bool preparing = false;
@@ -192,12 +192,14 @@ Options read_options() {
         const std::string key = line.substr(0, equals), value = line.substr(equals + 1);
         if (key == "disc") o.disc = wide(value);
         else if (key == "fullscreen") o.fullscreen = value == "1";
+        else if (key == "widescreen") o.widescreen = value == "1";
     }
     return o;
 }
 void save_options() {
     write_setting(data / L"launcher.ini",
-                  "disc=" + utf8(options.disc.wstring()) + "\nfullscreen=" + (options.fullscreen ? "1" : "0") + "\n");
+                  "disc=" + utf8(options.disc.wstring()) + "\nfullscreen=" + (options.fullscreen ? "1" : "0") +
+                      "\nwidescreen=" + (options.widescreen ? "1" : "0") + "\n");
 }
 bool have_disc(const Options& o) {
     std::error_code ec;
@@ -306,6 +308,7 @@ std::vector<std::wstring> game(const Options& o) {
     // path as UTF-8, and stops on a Data folder with an accented letter in its path if it is given the whole path)
     std::vector<std::wstring> args{game_program(region).wstring(), L"--disc", for_game(o.disc), L"--backup",
                                    L"saves\\backup.bin", L"--settings", L"settings.ini"};
+    if (o.widescreen) args.emplace_back(L"--widescreen");
     if (o.fullscreen) args.emplace_back(L"--fullscreen");
     std::wstring features;
     if (o.vsync >= 0) features += L",display_vsync=" + std::to_wstring(o.vsync);
@@ -419,6 +422,7 @@ int play(const std::vector<std::wstring>& args) {
         if (arg.starts_with(L"--game=")) o.disc = arg.substr(7);
         else if (arg == L"--fullscreen") o.fullscreen = true;
         else if (arg == L"--windowed") o.fullscreen = false;
+        else if (arg == L"--aspect=16:9" || arg == L"--aspect=4:3") o.widescreen = arg == L"--aspect=16:9";
         else if (arg == L"--scaling=menu") o.scaling = -1;
         else if (arg == L"--scaling=sharp") o.scaling = 0;
         else if (arg == L"--scaling=whole") o.scaling = 1;
@@ -438,7 +442,10 @@ void set_text(HWND control, const std::wstring& text) {
     if (now != text) SetWindowTextW(control, text.c_str());
 }
 
-void show_options() { SendMessageW(fullscreen, BM_SETCHECK, options.fullscreen ? BST_CHECKED : BST_UNCHECKED, 0); }
+void show_options() {
+    SendMessageW(widescreen, BM_SETCHECK, options.widescreen ? BST_CHECKED : BST_UNCHECKED, 0);
+    SendMessageW(fullscreen, BM_SETCHECK, options.fullscreen ? BST_CHECKED : BST_UNCHECKED, 0);
+}
 
 void refresh(const wchar_t* message = nullptr) {
     const bool disc = have_disc(options), now = built(region), running = child != nullptr;
@@ -491,6 +498,7 @@ void refresh(const wchar_t* message = nullptr) {
     EnableWindow(choose_disc, idle);
     EnableWindow(build_button, disc && idle);
     EnableWindow(cancel_button, running && preparing);
+    EnableWindow(widescreen, idle);
     EnableWindow(fullscreen, idle);
     EnableWindow(rebuild, idle && disc);
     EnableWindow(other_disc, idle);
@@ -587,7 +595,8 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             status = view::label(Page::All, L"", 48, 522, 922, 43);
             SetWindowLongPtrW(status, GWLP_ID, view::Status);
 
-            fullscreen = view::checkbox(Page::Options, L"Start in full screen", id_fullscreen, 376, 128, 260);
+            widescreen = view::checkbox(Page::Options, L"Widescreen (16:9, experimental)", id_widescreen, 376, 128, 245);
+            fullscreen = view::checkbox(Page::Options, L"Start in full screen", id_fullscreen, 657, 128, 260);
             view::label(Page::Options,
                         L"This is used the next time the game starts. The rest of its options (the picture, the sound, "
                         L"run-ahead, the keys and gamepads) are in the port's own menu: press Esc while playing.",
@@ -707,7 +716,8 @@ LRESULT CALLBACK window_proc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
                 fs::create_directories(data);
                 ShellExecuteW(h, L"open", data.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
             }
-            if (!child && HIWORD(wp) == BN_CLICKED && id == id_fullscreen) {
+            if (!child && HIWORD(wp) == BN_CLICKED && (id == id_widescreen || id == id_fullscreen)) {
+                options.widescreen = SendMessageW(widescreen, BM_GETCHECK, 0, 0) == BST_CHECKED;
                 options.fullscreen = SendMessageW(fullscreen, BM_GETCHECK, 0, 0) == BST_CHECKED;
                 save_options();
             }

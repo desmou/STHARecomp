@@ -21,6 +21,11 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   shakes when a party member is hurt, harder when one is knocked out, with a tap when an enemy is
   destroyed, and long when a boss is beaten ([docs/RUMBLE.md](docs/RUMBLE.md)). On by default;
   Rumble on the Controls page of the menu turns it off.
+- **Widescreen (experimental).** The dungeons, the battles and the 3D scenes fill a 16:9 picture,
+  with more of them at the sides; the windows, the party's status and the menus stay in the middle,
+  and the title and the movies keep to 4:3. Off by default: Widescreen on the launcher's Options
+  page or the menu's Display page, or `--widescreen`. Parts of the game were never made to be seen
+  at the sides: [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
 
 ## The disc
 
@@ -48,6 +53,7 @@ played it in a window or listened to it yet.
 | Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 39,300 frames of the recording, and two runs alike. |
 | Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
+| Widescreen | **Experimental**, off by default. The 3D view fills a 16:9 picture, compared frame by frame with the 4:3 one over the recording and six random battles in runs with no window; the battles' rooms end at the sides, and more is in [docs/WIDESCREEN.md](docs/WIDESCREEN.md#known-issues). Not played by hand. |
 | Rumble | On by default, and can be turned off. Each moment (hurt, knocked out, an enemy destroyed, a boss beaten) read from everyone's life once a frame in battle, and checked in runs with no window: the fight with Rodi in the recording, and random battles in the mine below. Not yet felt on a real gamepad. Only Rodi is known as a boss so far. |
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
@@ -56,8 +62,11 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
   (without it the game waited for ever after "Now Loading").
 - Mosaic of 1 by 1 dots, which the game leaves switched on for its 3D floor and a background layer,
   no longer counted as left undone (it changes nothing).
+- Widescreen for a 3D view drawn inside a clipping rectangle a few dots in from the picture's sides
+  (`Game::wideViewClip`): the rectangle and the sky's window widened with the picture, the sprite the
+  game clears the picture with stretched over it, and the rest of the VDP1's work kept to 4:3.
 
-Next: widescreen and smooth motion, as Mega Man 8 Recomp has them, one at a time (rumble is made):
+Next: smooth motion, as Mega Man 8 Recomp has it (rumble and widescreen are made):
 [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
 
 Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),

@@ -21,7 +21,7 @@
     "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "Shining-the-Holy-Ark-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/3b746709db3701b8/MK-81306/ready"]
+    "done": ["{data}/Installations/bbe75f03d622aa19/MK-81306/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {
@@ -40,6 +40,17 @@
         {"label": "Automatic", "args": []},
         {"label": "Windowed", "args": ["--windowed"]},
         {"label": "Fullscreen", "args": ["--fullscreen"]}
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "group": "Display",
+      "help": "Widescreen is experimental: the dungeons, battles and 3D scenes show more at the sides, where parts of the game were never made to be seen (the battles' rooms end there).",
+      "in": "args",
+      "choices": [
+        {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
+        {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
       ]
     },
     {
