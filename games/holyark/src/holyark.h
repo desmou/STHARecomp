@@ -11,11 +11,24 @@ namespace holyark {
 // --- The party ------------------------------------------------------------------------------------------
 //
 // One record for each character the game knows, 0xCC bytes each, whether in the party or not: 0 Arthur,
-// 1 Melody, 2 Rodi, 5 Forte. A boss is one too while its fight lasts: 8 is Rodi in the first mine.
+// 1 Melody, 2 Rodi, 5 Forte (0 to 7 are the party's). In a battle, 8 to 15 are its enemies, a place each:
+// set as the battle starts (a frame or two before kInBattle) and left as they were after it.
 constexpr uint32_t kCharacters = 0x060207B0;
 constexpr uint32_t kCharacterSize = 0xCC;
 constexpr uint32_t kCharacterHp = 0x00; // word: life now
 constexpr uint32_t kCharacterMp = 0x02; // word: magic points now
+constexpr int kPartyPlaces = 8;
+constexpr int kFirstEnemy = 8;
+constexpr int kEnemyPlaces = 8;
+// An enemy's kind (a word): 0xFFFF for a place no enemy has. Seen in the first mines: 0, 3 and 9 for those met
+// at random, 0x65 for Rodi.
+constexpr uint32_t kEnemyKind = 0x1C;
+constexpr uint16_t kNoEnemy = 0xFFFF;
+// The kinds that are bosses: nothing else in a battle's memory has been found to tell a boss's fight from
+// another, so each boss is named here as it is met
+constexpr uint16_t kBossKinds[] = {
+    0x65, // Rodi, in the first mine
+};
 
 // Where the party is on a map: 16.16 fixed point, 160 to a square of the map's grid
 constexpr uint32_t kPartyX = 0x060219C4;

@@ -9,7 +9,7 @@ where each step is, and a step's own section gets what was found.
 | Step | What | State |
 | --- | --- | --- |
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
-| 1 | Rumble | Not started |
+| 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Not started |
 | 3 | Smooth motion on a 120 Hz screen | Not started |
 
@@ -135,6 +135,54 @@ rumble asked for (an environment variable, as `MM7_RUMBLE_LOG` is in Mega Man 7 
 Done when the feature is listed by `--list-features`, the battle recording's log shows each kind of moment
 above shaking as the table says and nothing outside battles, loading a save state shakes nothing, the check
 passes, and `docs/RUMBLE.md` says what shakes and when.
+
+### Found
+
+- **Everyone's life** is the first word of each character's record (`kCharacters`, `0xCC` bytes each),
+  the same place for the party (records 0 to 7) and, in a battle, for its enemies (records 8 to 15, one
+  a place, kind `0xFFFF` for a place no enemy has). The battle's own table at `0x060CBD70` has the same
+  numbers but is cleared when a battle ends; the records are not, so only a battle's frames are read.
+- **A battle is on** while `kInBattle` (`0x0601F707`, step 0) is 1. It turns 1 a frame or two after the
+  enemies' records are set, so a new battle's enemies are never taken for a change.
+- **A boss's fight** could not be told from another by anything general. Compared byte by byte, Rodi's
+  fight and two random battles differ in many places, and none of them stood out as "a boss" rather
+  than "this map" or "this enemy". What does tell them apart is the enemy's kind, the word at `+0x1C` of
+  its record: `0x65` for Rodi, and 0, 3 and 9 for the mine's other enemies. So `kBossKinds` names each
+  boss as it is met. A boss not named there gives the tap for an enemy destroyed, never a wrong strong
+  shake.
+- **Registered twice.** The toolkit calls `RegisterGame` again when a game lifts no routines, so the
+  first `Game::frame` chain called itself (a stack overflow in the first frame). `RegisterRumble` now
+  does nothing the second time.
+
+### Made
+
+- `games/holyark/src/rumble.cpp`, registered from `game.cpp` after the setup's frame count, which it
+  chains. `parts.h` lists it. Its addresses are in `holyark.h`.
+- `STHA_RUMBLE_LOG=1` prints each moment with its frame and the record whose life went down (with Rumble
+  off as well: what would have shaken).
+- `docs/RUMBLE.md`, and a "What the port adds" list in the README with Rumble on it. The launchers need
+  nothing: RecompLauncher takes the features from `--list-features`, and rumble is in the game's own
+  menu (Controls), as in Mega Man 8.
+
+### Checked
+
+In runs with no window and no sound, with `STHA_RUMBLE_LOG=1` and `SATRECOMP_RUMBLE_LOG=1`:
+
+- `--list-features` lists `rumble` on the Controls page, On at first.
+- The recording, from power-on, 39300 frames: seven moments, all inside the fight (frames 31089 to
+  38891). Forte is hurt (14 to 8) and knocked out; Arthur is hurt twice (19 to 14, 14 to 4) and knocked
+  out; Melody is hurt (15 to 5); Rodi is beaten (2 to 0, 1.2 s). Nothing shakes before or after the
+  fight: not the scenes, not the mine, and not the party's life being restored after it.
+- Random battles in the mine below (runs of our own from save states): 19 moments over six battles,
+  each kind of the party's and six enemies destroyed (each a 50 ms tap). A member brought back shakes
+  nothing. No two enemies were destroyed within 12 frames, so the tap's limit has not yet been seen at
+  work.
+- With `--features run_ahead=2`, the same moments and the same asks as without.
+- With Rumble off (`--features rumble=1`), the same moments are logged and nothing is asked of the
+  gamepad.
+- A save state loaded mid-fight, from full life to Arthur and Forte knocked out and Rodi at 2: nothing
+  shakes; the next real hit, 192 frames on, does.
+- The check over the whole recording passes (the feature only reads memory).
 
 ## Step 2: widescreen (experimental)
 

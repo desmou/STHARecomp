@@ -2,6 +2,7 @@
 // What the port has of its own for Shining the Holy Ark: the toolkit calls RegisterGame before the machine starts.
 #include "game.h"
 #include "lift.h"
+#include "parts.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -28,6 +29,7 @@ void RegisterGame() {
             TheGame().frame = CountFrame;
         }
     }
+    holyark::RegisterRumble(); // (after the line above: it runs that Game::frame too)
 }
 
 } // namespace satrecomp

@@ -13,6 +13,15 @@ image is part of the port.
 **No game files are included.** You need a disc image you made from your own *Shining the Holy Ark*
 (USA) Saturn disc. This project cannot help you find game files.
 
+## What the port adds
+
+Each can be turned off. With everything off the game runs as it did on the Saturn.
+
+- **Rumble.** The Saturn's pad had no motor, so this is new: in battle, a gamepad that can rumble
+  shakes when a party member is hurt, harder when one is knocked out, with a tap when an enemy is
+  destroyed, and long when a boss is beaten ([docs/RUMBLE.md](docs/RUMBLE.md)). On by default;
+  Rumble on the Controls page of the menu turns it off.
+
 ## The disc
 
 | Header field | Value |
@@ -39,6 +48,7 @@ played it in a window or listened to it yet.
 | Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 39,300 frames of the recording, and two runs alike. |
 | Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
+| Rumble | On by default, and can be turned off. Each moment (hurt, knocked out, an enemy destroyed, a boss beaten) read from everyone's life once a frame in battle, and checked in runs with no window: the fight with Rodi in the recording, and random battles in the mine below. Not yet felt on a real gamepad. Only Rodi is known as a boss so far. |
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 
@@ -47,7 +57,7 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - Mosaic of 1 by 1 dots, which the game leaves switched on for its 3D floor and a background layer,
   no longer counted as left undone (it changes nothing).
 
-Next: rumble, widescreen and smooth motion, as Mega Man 8 Recomp has them, one at a time:
+Next: widescreen and smooth motion, as Mega Man 8 Recomp has them, one at a time (rumble is made):
 [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
 
 Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),
