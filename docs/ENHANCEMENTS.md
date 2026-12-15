@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera), 2 (in-between runs, 60 and 120 a second), 3 (cuts and stills) and 4 (the battles and the scenes) done; part 5 (checks and docs) next; the far mountains step at 30 a second (question under part 4); 180 and 240 a second left out (the maintainer's choice) |
+| 3 | Smooth motion: 60 and 120 and more | Done: 60 and 120 a second, drawn by the game ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)); the far mountains outdoors step at 30 a second (question under part 4); 180 and 240 a second left out (the maintainer's choice) |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -618,3 +618,38 @@ feature on (the sky a sixtieth of a second later; nothing with it off). The tool
 rows part of the way (Mega Man 8's smooth motion does). The work: the game says which layer follows the camera
 (NBG1, in 3D scenes) and the in-between pictures the game draws get that shift, about one session. The
 recommendation is to do it, after this plan, as a step of its own. Until then the mountains stay as they are.
+
+### Part 5: checks and docs (done)
+
+**Checked.**
+
+- **Off is as before.** The recording's check passes (39300 frames, both checks). From the same saved
+  states, 1,920 frames with the feature off are byte for byte what the build from before part 2 (`4dbeda5`,
+  built in a scratch worktree) draws: the walk 300 of 300, the fight with Rodi 1,000 of 1,000, the scene
+  `s8900` 620 of 620. In the port, with the feature off nothing is copied, run again or asked of the game.
+- **At 8 pixels a dot** (`--output 2816x1792`, from states saved a few frames before): a step of the walk, a
+  turn and Rodi's swing, the five pictures from one of the game's pictures to the next (its own, a quarter,
+  half and three quarters of the way, the next of its own). Each is part of the way: the sign at the end of
+  the corridor comes nearer in steady steps, a pillar's edge crosses the picture at 0, 42, 173, 302 and 456
+  pixels, and a beam goes from 220 to 218, 213, 210 and 209. In each of the three, 60's picture in between is
+  120's second, the frame after is the game's own at both rates, and the five pictures all differ.
+- **The scene cuts.** Every camera jump in the recording (the cut at frame 6040 and the three scene changes
+  at 5065, 5984 and 18643) comes while the screen is black: the game fades out first. At each, the game's own
+  pictures are shown on every frame at 60 and at 120 (part 3). A scene's moving camera is in part 4.
+- **The time** (i9-12900K, no window, best of two):
+
+  | Run | Off | 60 | 120 |
+  | --- | --- | --- | --- |
+  | The walk, 600 frames | 2,595 ms (4.3 a frame) | 3,966 ms (6.6) | 5,845 ms (9.7) |
+  | The fight with Rodi, 1,000 frames | 4,285 ms (4.3) | 5,293 ms (5.3) | 6,182 ms (6.2) |
+
+  Less than part 2 measured (60: 4,397 ms for the walk, 120: 6,572), now that still pictures get no runs.
+- **The launcher.** Smooth motion on RecompLauncher's Options page (Display: In-game setting, Off, 60 a
+  second, 120 a second), as Mega Man 8's but with this game's rates. Both launchers take
+  `--smooth-motion=menu|off|60|120` and give the game `smooth_motion=0` to `2` for that start, as they do
+  for scaling and VSync. `launcher/package.py`, run into a scratch folder, built both and its checks
+  passed. The Windows launcher, run against an empty scratch data folder, takes each of the four and
+  refuses another ("Unsupported Play option").
+
+**Made.** `docs/SMOOTH_MOTION.md` (what it does, what was measured, the known issues), the README (what the
+port adds, the status, the toolkit), `docs/LAUNCHER.md`, the launchers and `recomplauncher.json`.

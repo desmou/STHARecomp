@@ -65,8 +65,9 @@ const char* const releases = "https://github.com/desmou/STHARecomp/releases/late
 struct Options {
     fs::path disc;
     bool widescreen = false, fullscreen = false;
-    // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth
-    int vsync = -1, scaling = -1;
+    // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
+    // Smooth motion: 0 off, 1 60 pictures a second, 2 120
+    int vsync = -1, scaling = -1, smooth = -1;
 };
 // The last lines of a setup's log.
 struct Tail {
@@ -365,6 +366,7 @@ std::vector<std::string> game(const Options& o) {
     std::string features;
     if (o.vsync >= 0) features += ",display_vsync=" + std::to_string(o.vsync);
     if (o.scaling >= 0) features += ",display_scaling=" + std::to_string(o.scaling);
+    if (o.smooth >= 0) features += ",smooth_motion=" + std::to_string(o.smooth);
     if (!features.empty()) args.insert(args.end(), {"--features", features.substr(1)});
     return args;
 }
@@ -384,6 +386,10 @@ int play(const std::vector<std::string>& args) {
         else if (arg == "--scaling=smooth") o.scaling = 2;
         else if (arg == "--vsync=off") o.vsync = 0;
         else if (arg == "--vsync=on") o.vsync = 1;
+        else if (arg == "--smooth-motion=menu") o.smooth = -1;
+        else if (arg == "--smooth-motion=off") o.smooth = 0;
+        else if (arg == "--smooth-motion=60") o.smooth = 1;
+        else if (arg == "--smooth-motion=120") o.smooth = 2;
         else throw std::runtime_error("Unsupported Play option. Review your launch options.");
     }
     start(game(o), false);

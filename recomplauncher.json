@@ -54,6 +54,19 @@
       ]
     },
     {
+      "id": "smooth",
+      "label": "Smooth motion",
+      "group": "Display",
+      "help": "Pictures in between the game's own 30 a second, drawn by the game with the camera part of the way, so walking, turning and the battles' camera go smoothly. 120 needs a fast computer and a screen of 120 Hz or more. Not with run-ahead. The game itself still runs as on the Saturn.",
+      "in": "args",
+      "choices": [
+        {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
+        {"label": "Off", "args": ["--smooth-motion=off"]},
+        {"label": "60 a second", "args": ["--smooth-motion=60"]},
+        {"label": "120 a second", "args": ["--smooth-motion=120"]}
+      ]
+    },
+    {
       "id": "scaling",
       "label": "Scaling",
       "group": "Display",

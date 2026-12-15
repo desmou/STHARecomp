@@ -19,7 +19,8 @@
 //
 //   --prepare-content [--game=DISC] [--rebuild]   build; `progress <0..1> <text>` lines on standard output
 //   --play [--game=DISC] [--fullscreen|--windowed] [--aspect=16:9|4:3] [--vsync=off|on]
-//          [--scaling=menu|sharp|whole|smooth]   start the game and wait for it
+//          [--scaling=menu|sharp|whole|smooth] [--smooth-motion=menu|off|60|120]
+//                                                 start the game and wait for it
 //   --screenshot PREFIX [PERCENT] [building]      draw each page into PREFIX-<page>.png; no window is shown
 //   --selftest PREFIX DISC                        set the game up from DISC as a click on Choose disc does, with
 //                                                 no window shown, and draw PREFIX-building.png and PREFIX-done.png
@@ -59,8 +60,9 @@ constexpr int id_readme = 101, id_log = 102, id_rebuild = 107, id_folder = 108, 
 struct Options {
     fs::path disc;
     bool widescreen = false, fullscreen = false;
-    // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth
-    int vsync = -1, scaling = -1;
+    // (for --play alone, not kept; -1: as settings.ini has it) VSync: 0 off, 1 on. Scaling: 0 sharp, 1 whole pixels, 2 smooth.
+    // Smooth motion: 0 off, 1 60 pictures a second, 2 120
+    int vsync = -1, scaling = -1, smooth = -1;
 };
 // The last lines of a setup's log.
 struct Tail {
@@ -313,6 +315,7 @@ std::vector<std::wstring> game(const Options& o) {
     std::wstring features;
     if (o.vsync >= 0) features += L",display_vsync=" + std::to_wstring(o.vsync);
     if (o.scaling >= 0) features += L",display_scaling=" + std::to_wstring(o.scaling);
+    if (o.smooth >= 0) features += L",smooth_motion=" + std::to_wstring(o.smooth);
     if (!features.empty()) args.insert(args.end(), {L"--features", features.substr(1)});
     return args;
 }
@@ -429,6 +432,10 @@ int play(const std::vector<std::wstring>& args) {
         else if (arg == L"--scaling=smooth") o.scaling = 2;
         else if (arg == L"--vsync=off") o.vsync = 0;
         else if (arg == L"--vsync=on") o.vsync = 1;
+        else if (arg == L"--smooth-motion=menu") o.smooth = -1;
+        else if (arg == L"--smooth-motion=off") o.smooth = 0;
+        else if (arg == L"--smooth-motion=60") o.smooth = 1;
+        else if (arg == L"--smooth-motion=120") o.smooth = 2;
         else throw std::runtime_error("Unsupported Play option. Review your launch options.");
     }
     start(game(o), false);

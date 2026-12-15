@@ -34,6 +34,11 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   and the title and the movies keep to 4:3. Off by default: Widescreen on the launcher's Options
   page or the menu's Display page, or `--widescreen`. Parts of the game were never made to be seen
   at the sides: [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
+- **Smooth motion.** The 3D at 60 pictures a second, or 120 for a screen of 120 Hz or more, from the
+  game's 30: the game itself draws the pictures in between, with the camera part of the way, so
+  walking, turning and the battles' camera go smoothly. Off by default: Smooth motion on the
+  launcher's Options page or the menu's Display page. What moves by itself still moves at 30, and so
+  do the far mountains outdoors: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 
 ## The disc
 
@@ -62,6 +67,7 @@ played it in a window or listened to it yet.
 | Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
 | Widescreen | **Experimental**, off by default. The 3D view fills a 16:9 picture, compared frame by frame with the 4:3 one over the recording and six random battles in runs with no window; the battles' rooms end at the sides, and more is in [docs/WIDESCREEN.md](docs/WIDESCREEN.md#known-issues). Not played by hand. |
+| Smooth motion | Off by default; 60 or 120 a second. Measured in pictures written to files: every picture in between of a walk, a turn and the battles' camera is the game's own drawing with the camera part of the way, and there are none at cuts, in the menus or where nothing moved. The far mountains outdoors still step at 30. Not yet watched on a real screen: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md). |
 | Rumble | On by default, and can be turned off. Each moment (hurt, knocked out, an enemy destroyed, a boss beaten) read from everyone's life once a frame in battle, and checked in runs with no window: the fight with Rodi in the recording, and random battles in the mine below. Not yet felt on a real gamepad. Only Rodi is known as a boss so far. |
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
@@ -73,10 +79,12 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - Widescreen for a 3D view drawn inside a clipping rectangle a few dots in from the picture's sides
   (`Game::wideViewClip`): the rectangle and the sky's window widened with the picture, the sprite the
   game clears the picture with stretched over it, and the rest of the VDP1's work kept to 4:3.
+- Smooth motion drawn by the game itself (`Game::betweenRuns`): after a frame in which the VDP1 drew
+  a picture, the frames that made it run again from a copy of the machine, with the game's camera
+  part of the way; what the VDP1 draws then is shown in between, and the machine is put back.
 
-Rumble and widescreen are made. Next: smooth motion, 60 pictures a second and 120 or more from the
-game's 30, by the game drawing its own pictures in between with the camera part of the way:
-[docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
+Rumble, widescreen and smooth motion are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) says
+how each was made and checked, and what is left open.
 
 Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),
 towns, every dungeon after the first, the other bosses, saves, the CD audio track. The graphics card leaves out
