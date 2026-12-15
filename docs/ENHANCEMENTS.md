@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera), 2 (in-between runs, 60 and 120 a second) and 3 (cuts and stills) done; part 4 (the battles and the scenes: the VDP2's layers that follow the camera) next; 180 and 240 a second left out (the maintainer's choice) |
+| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera), 2 (in-between runs, 60 and 120 a second), 3 (cuts and stills) and 4 (the battles and the scenes) done; part 5 (checks and docs) next; the far mountains step at 30 a second (question under part 4); 180 and 240 a second left out (the maintainer's choice) |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -420,7 +420,7 @@ and 4 a picture); a quarter turn 7 pictures, eased (frames 397 to 409 of the wal
 both points out again every picture, from the party; it keeps the picture before's in `0x06026040` and
 `0x06026030`. In a battle the same eye and point looked at swing in to the enemy and back (frames 745 to 761 and
 869 to 897 of `s31100`'s recording). A scene's inset view (a window with a view of its own, `s8900` frame 800)
-has a camera of its own (a look-at from `0x0604562C`): for part 4.
+has a camera of its own (a look-at from `0x0604562C`): for part 4. (Part 4 found that it has not: below.)
 
 **Made.** `games/holyark/src/motion.cpp`: a lift on `0x0603EDA0` (address, size and hash in holyark.h) that
 can put those values part of the way from the picture before's before the game makes the matrix, and returns
@@ -551,10 +551,70 @@ none must be the game's own on both its frames, every picture shown):
   the camera. The VDP1 draws only the menus there, so the pictures drawn in between are the game's own. Nothing
   is wrong on the screen, but the runs there are work for nothing.
 
-**Found for part 4: the VDP2's layers that follow the camera.** An in-between picture has the VDP2's layers as
-the frame has them. Outdoors the game scrolls a background with the camera's turn: distant hills on the
-horizon. In the map change's run, 39 of the 66 moving pictures are identical to the camera test (7 more within
-8 levels). The other 27 differ only in the horizon band (lines 187 to 308), where the hills show past the 3D,
-by up to 136 levels. In the opening's snowy scene a layer behind the ground differs by at most 6 levels. So
-while turning outdoors, the hills move 30 times a second while the 3D moves at 60 or 120. Part 4 is to move
-such layers part of the way too.
+**Found: the VDP2's layers that follow the camera** (looked into in part 4, below). An in-between picture has the
+VDP2's layers as the frame has them. Outdoors the game scrolls a background with the camera's turn: distant hills
+on the horizon. In the map change's run, 39 of the 66 moving pictures are identical to the camera test (7 more
+within 8 levels). The other 27 differ only in the horizon band (lines 187 to 308), where the hills show past the
+3D, by up to 136 levels. In the opening's snowy scene a layer behind the ground differs by at most 6 levels. So
+while turning outdoors, the hills move 30 times a second while the 3D moves at 60 or 120.
+
+### Part 4: the battles and the scenes (done)
+
+**Found.**
+
+- **The battles have no camera of their own.** The corridor's eye and the point looked at swing in to the enemy
+  and back through the same routine, once a picture. From recording frame 31100 to the end (the fight with Rodi
+  and the mine's random battles, 18 stretches of moving camera) there is no jump: a battle starts and ends with
+  a swing, not a cut, so part 3's rule gives the swings pictures in between all the way.
+- **Nor has the scene's inset view.** The look-at at `0x0604562C` takes `0x06026040` and `0x06026030`, which are
+  the main camera's eye and point looked at kept from the picture before (the same values two frames later). The
+  inset window (`s8900`, frames 681 to 1100) is the VDP1's picture of a fixed view: from shot 701 to 1099 its sky
+  and sea move 0 dots, and only the two people in it move, by themselves. The main camera is still while it is
+  up, so it gets no pictures in between, as part 3's rule says.
+- **The VDP2's layer that follows the camera.** Outdoors the sky and the far mountains are NBG1 (with it hidden
+  they go, and nothing else does). The game sets its X scroll every other frame from the camera's turn: 1,024
+  dots a whole turn (2.84 a degree; each step is the camera's turn three frames before it, times 2.84). It moves
+  on the frames between the 3D's changes. So on the Saturn the mountains are a frame ahead of the 3D of the same
+  camera. Indoors, NBG1 shows faintly behind the ground (at most 6 levels where it differs).
+
+**Made.** Nothing new: the battles and the scenes use the camera of parts 1 to 3 as it is.
+
+**Checked** (shots every frame at 60 and at 120, against the run without the feature and the camera tests at
+0.25, 0.5 and 0.75):
+
+| Where | Pictures | Moved: in between shown | Moved, the same on the screen | Still | No camera | In between where none was wanted | In between = camera test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| The fight with Rodi, `s31100`, 1,000 frames (60) | 497 | 67 | 14 | 414 | 2 | 0 | 81 of 81 |
+| The same (120) | 497 | 71 | 10 | 414 | 2 | 0 | 81, 81 and 77 of 81 |
+| The mine's battles, recording 35000 to 36000 (60) | 498 | 44 | 10 | 442 | 2 | 0 | 54 of 54 |
+| The same (120) | 498 | 48 | 6 | 442 | 2 | 0 | 54, 54 and 50 of 54 |
+| The scene `s8900`, 620 frames (60 and 120) | 309 | 86 | 0 | 221 | 2 | 0 | 13 of 86 (NBG1: below) |
+| The same, NBG1 hidden (60 and 120) | 309 | 86 | 0 | 221 | 2 | 0 | 86 of 86, each of the three at 120 |
+
+- At 120, the third in-between picture (shown on the frame after the picture's first) has that frame's VDP2. Of
+  the 8 that differ from the camera test, every dot that differs is one that frame changes by itself (from the
+  frame before, in the run without the feature or in the camera test's): the next letters of a message (rows 315
+  to 374), a fade, and flashes of the whole picture (a hit's red flash: 25 levels). That is the frame's own, as
+  on the Saturn.
+- "Moved, the same on the screen": the camera moved too little for any dot to change (the in-between picture is
+  the camera test's, and that is the game's own).
+- In a contact sheet of Rodi's swing in (pictures 748 to 752 at 60 and 120), the floor's edge and the
+  corridor are part of the way in every in-between picture, and the party's gauge stays where it is.
+- In the scene, with NBG1 there, the 73 in-between pictures that differ from the camera test differ only in the
+  rows where NBG1 shows: a few dots along rows 308 to 334 indoors (up to 32 levels), and the horizon outdoors
+  (rows 131 to 339; up to 13,025 dots and 144 levels in the pan from frame 384 to 490 and the rise from 560 to
+  578). With NBG1 hidden every one is identical: the 3D is exact.
+- Off is the Saturn: the recording's check passes again (39300 frames, both checks).
+
+**Known: the mountains step 30 times a second.** An in-between picture has NBG1 where the frame has it, as part
+2 planned ("the VDP2 is as the frame has it"). On the swap frame that is already the next picture's place, so
+while the camera pans outdoors the 3D moves at 60 or 120 and the mountains at 30, as on the Saturn.
+
+**Question for the maintainer: should the mountains move with the 3D?** Moving them only in the in-between
+pictures does not work: they are a frame ahead of the 3D, so they would go back and forth. To move with the 3D,
+with smooth motion on, NBG1 would be shown a frame later than the Saturn shows it, in every picture: in step
+with the 3D, and part of the way in the pictures in between. That changes the game's own pictures with the
+feature on (the sky a sixtieth of a second later; nothing with it off). The toolkit can already shift a layer's
+rows part of the way (Mega Man 8's smooth motion does). The work: the game says which layer follows the camera
+(NBG1, in 3D scenes) and the in-between pictures the game draws get that shift, about one session. The
+recommendation is to do it, after this plan, as a step of its own. Until then the mountains stay as they are.
