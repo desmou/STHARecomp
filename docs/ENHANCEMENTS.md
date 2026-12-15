@@ -734,5 +734,11 @@ Measured with timing added for the purpose (taken out again), in the hidden wind
   nothing waits there, so the clock set the pace and the long frame still overran it (GAME 53.7). What a
   seen window does is not known.
 - 60 keeps its full speed: one run a picture, and its frames are paced a frame at a time, not a refresh.
+- **The runs without the sound** (the 68000 and the SCSP skipped while they run; their sound is thrown
+  away as it is): every picture the same, own and in between, at 120 from the same saved states and input,
+  5,040 of 5,040 (the turn 600, the walk 1,200, the fight with Rodi 2,000, the scene `s8900` 1,240). A
+  picture's runs took 11.3 ms instead of 16.4 (the sound in them 9 ms instead of 487 over 300 runs), and
+  GAME in the hidden window went from 39.0 to 46.9: a third less work, but not 60 on its own while each
+  picture waits for its own refresh.
 
 Not yet decided: whether and how to change this (the maintainer's choice).
