@@ -8,7 +8,7 @@ where each step is, and a step's own section gets what was found.
 
 | Step | What | State |
 | --- | --- | --- |
-| 0 | Battles (and a town) in an input recording | Not started |
+| 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Not started |
 | 2 | Widescreen (experimental) | Not started |
 | 3 | Smooth motion on a 120 Hz screen | Not started |
@@ -54,6 +54,60 @@ a player's setup records it too (and the setup kept to a few minutes).
 
 Done when the check passes for every recording, the battle's code runs translated (`--stats`: no block of it
 interpreted), and contact sheets of the battle and the town look right.
+
+### Found so far
+
+- **The way to the first battle.** From where the opening recording ends (frame 27000, in the first mine),
+  the soldier who guards the way north lets the party past with no need to speak to the other two first.
+  North of him, through the light, is an eight-sided brick room; its east passage and one step north is Rodi,
+  whose talk (about 2500 frames with A every 30) ends in his fight at about frame 31070. The scenes are timed:
+  A, B, C and Start all reach each scene's next part on the same frame, so they cannot be hurried.
+- **The fight with Rodi** can be won with what the party has: Arthur and Melody fight, Forte casts Blaze;
+  Melody can Heal. Won so, it has attacks, spells, damage taken, party members knocked out and a boss
+  beaten. Lost, the story goes on the same.
+- **After it**, about 22000 frames of scenes (the escape pod, the Spirits, a vision) end in the mine below
+  (map `M512.MDX`), where the party (Arthur, Melody, Rodi) can move again at about frame 62600. Its east part
+  is closed by rubble; the way on is west from the square where the corridor turns south-west, then east
+  again a level down, with random battles (enemy pictures `X5COMB00.CHR`, `X5COMB01.CHR`) from then on.
+- **A sure sign of a battle:** the byte at `0x0601F707` is 1 from a battle's first screen until its last
+  words are gone, and 0 on the map, in menus and in scenes. Found by comparing memory in battles, on the map
+  and in scenes; the main program sets it at `0x06015B54` and clears it at `0x06015DF0`.
+- **Life:** each character's record (0xCC bytes from `0x060207B0`: 0 Arthur, 1 Melody, 2 Rodi, 5 Forte; 8 the
+  boss Rodi in his fight) has life and magic points in its first two words. In a battle, `0x060CBD70` has
+  12 bytes for each place, life first: 0 to 7 the characters, 8 and on the enemies.
+- **The cost:** the setup plays the recording at about 180 frames a second on this PC (the hardware's
+  emulation is most of it: over the same 3000 frames of the mine, translated code took 15.6 s and the
+  interpreter 20.1 s), so every 10000 frames add about a minute. The first mine's end is frame 27000, the end
+  of Rodi's fight 38891, the mine below about 62600.
+- **The mine below** was explored by a program that walks the grid and fights what it meets (78 squares, five
+  random battles, all won, the party worn down with no healing and Melody knocked out) without finding its
+  way out; the first town, Desire Village, is beyond it. A recording to the village would be 90000 frames or
+  more.
+
+### Made
+
+- `games/holyark/movies/title_and_opening.txt` carried on from frame 27000 to 39300: straight to Rodi, his
+  talk, his fight won (from frame 31089 to 38891), and the start of the scenes after it. Its first 27000
+  frames are as they were, so `check 27000` means what it did. `RECORDINGS` in `tools/dev.py` plays it for
+  39300 frames; README's record commands say so.
+- Its code recorded and translated: 2722 more blocks (14979 in all). Over the whole recording `--stats` says
+  `found this run 0`, `interpreted 0 (0.00%)`: the battle runs translated.
+- A setup from nothing plays it in 215 s on this PC (interpreter only, recording blocks), so the launcher's
+  "about five minutes" still holds.
+- `games/holyark/src/holyark.h`, with the party, the battle flag and the battle's life table above.
+- Contact sheets of the battle (every 300 frames from 31050) show the party's status, the menus, Blaze,
+  Rodi's attacks, the messages and the knock-outs as they should be.
+
+### Stopped: the town
+
+The battles are in the recording; a town is not. Desire Village is past the 22000 frames of scenes after the
+fight and a mine of random battles whose way out has not been found yet, so a recording that reaches it would
+be 90000 frames or more and the setup about nine minutes instead of four, against "kept to a few minutes"
+above. **Question for the maintainer:** should the setup's recording go on to the village (a setup of about
+nine minutes, towns translated for everyone), or stop where it does now, with the mine below, its random
+battles and the village in a second recording that the setup does not play (tests and `check` only; their
+code runs in the interpreter for players, which costs little, as above)? The second is the recommendation.
+Until then the later steps test towns and random battles from save states made with such a second recording.
 
 ## Step 1: rumble
 

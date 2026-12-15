@@ -38,7 +38,7 @@ GAME = "holyark"
 # Blocks to translate: the game's own code (work RAM above the BIOS's area), as build.mk has it
 GEN_REGIONS = ["--region", "00200000-00300000", "--region", "06002000-08000000"]
 # The input recordings a fresh tree is prepared with, and how many frames each is run for
-RECORDINGS = [("title_and_opening.txt", 27000)]
+RECORDINGS = [("title_and_opening.txt", 39300)]
 # (Windows: no need of the compiler's runtime libraries beside the programs)
 LINK = ["-DCMAKE_EXE_LINKER_FLAGS=-static"] if os.name == "nt" else []
 

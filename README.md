@@ -35,8 +35,8 @@ played it in a window or listened to it yet.
 | Start-up | Starts with no BIOS image; reads the disc's files and the program's overlays as the game loads them. |
 | Movies | The Sonic! Software Planning logo, the opening movie and the movie in the opening's scenes play, with sound. |
 | Title and new game | The title screen, the message for a new game and the name entry look right. |
-| The game | The opening's 3D scenes and their talk play, then the first mine in the first-person view: walking, turning, looking at what is ahead, the menu and the party's status. |
-| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 27,000 frames of the recording, and two runs alike. |
+| The game | The opening's 3D scenes and their talk play, then the first mine in the first-person view: walking, turning, looking at what is ahead, the menu and the party's status; then the first battle, with Rodi: its menus, attacks, spells and their effects, damage, knock-outs, won. |
+| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 39,300 frames of the recording, and two runs alike. |
 | Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
 
@@ -50,8 +50,8 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 Next: rumble, widescreen and smooth motion, as Mega Man 8 Recomp has them, one at a time:
 [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
 
-Not looked at yet: battles (none came up in the first mine in about ten minutes of wandering),
-towns, every dungeon after the first, bosses, saves, the CD audio track. The graphics card leaves out
+Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),
+towns, every dungeon after the first, the other bosses, saves, the CD audio track. The graphics card leaves out
 some of the VDP1's drawing modes that the game asks for (shadow, half transparency): where they show,
 if anywhere, is not known yet.
 
@@ -94,7 +94,7 @@ or step by step:
 
 ```sh
 python tools/dev.py build
-python tools/dev.py record -- --headless --frames 27000 --movie games/holyark/movies/title_and_opening.txt
+python tools/dev.py record -- --headless --frames 39300 --movie games/holyark/movies/title_and_opening.txt
 python tools/dev.py build
 python tools/dev.py check 9000 games/holyark/movies/title_and_opening.txt
 python tools/dev.py run
@@ -104,7 +104,7 @@ With make (Linux, macOS, MSYS2):
 
 ```sh
 make                                          # build/holyark/holyark (interpreter only at first)
-make record ARGS="--headless --frames 27000 --movie games/holyark/movies/title_and_opening.txt"
+make record ARGS="--headless --frames 39300 --movie games/holyark/movies/title_and_opening.txt"
 make                                          # translate what was recorded, and rebuild
 make check FRAMES=9000 MOVIE=games/holyark/movies/title_and_opening.txt
 make run                                      # play, in a window
