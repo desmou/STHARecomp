@@ -47,6 +47,9 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - Mosaic of 1 by 1 dots, which the game leaves switched on for its 3D floor and a background layer,
   no longer counted as left undone (it changes nothing).
 
+Next: rumble, widescreen and smooth motion, as Mega Man 8 Recomp has them, one at a time:
+[docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
+
 Not looked at yet: battles (none came up in the first mine in about ten minutes of wandering),
 towns, every dungeon after the first, bosses, saves, the CD audio track. The graphics card leaves out
 some of the VDP1's drawing modes that the game asks for (shadow, half transparency): where they show,
