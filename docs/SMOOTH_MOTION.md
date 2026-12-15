@@ -83,7 +83,13 @@ What it does not do, and what is not known:
 - Each picture in between is the game's frames run again: 120 needs a fast computer. In a hidden window
   (i9-12900K, a 120 Hz screen), the game kept its full speed at 60, but at 120 it ran at about two thirds
   of it while the camera turned (GAME 40 on the FPS counter) and at full speed again once it stood still;
-  the build from before the counter did the same. A window that is seen is not yet timed. In the opening's
+  the build from before the counter did the same. Why: a picture's three runs at 120 take 17 ms, all in
+  the frame in which the game drew it, so that frame takes 21 ms of work and the next 4.5. In time with a
+  120 Hz screen each picture waits for its own refresh, so a frame's work has to fit in one refresh (8.3
+  ms): the long frame misses two, and two frames take six refreshes instead of four. The work itself (26
+  ms for two frames) is less than the screen's 33, so it is the timing more than the work; what to do
+  about it is open ([ENHANCEMENTS.md](ENHANCEMENTS.md), step 4). A window that is seen is not yet timed.
+  In the opening's
   name entry and new-game screens the game makes a camera for the moving grid behind them (a VDP2
   layer). The runs made there draw the same menus again, which changes nothing on the screen but takes
   the time.

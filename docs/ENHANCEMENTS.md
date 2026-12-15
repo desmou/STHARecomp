@@ -711,3 +711,28 @@ written four times a second. Mega Man 8 Recomp has none.
 - **Off is as before:** from the same saved state, 300 frames with smooth motion off and 300 at 120 (with
   their 300 pictures in between) are byte for byte what the build from before draws. The recording's check
   passes.
+
+### Looked into: 120 at two thirds of the speed
+
+Measured with timing added for the purpose (taken out again), in the hidden window, the camera turning, at
+120 a second (i9-12900K, RTX 5080, a 120 Hz screen):
+
+- **The frames take turns.** One frame's work is 4.5 ms; the next, in which the VDP1 drew a new picture,
+  20.5 ms, of which the picture's three in-between runs are 16.5.
+- **The waits.** In time with the screen, each picture waits for its own refresh (`DwmFlush`), and the next
+  frame's work starts after the second. So a frame has one refresh (8.3 ms) for its work: the short one
+  fits (16.7 ms a pass), the long one misses two refreshes (33 ms a pass). Two frames take 50 ms, 40 a
+  second: the counter's GAME.
+- **A run** (over 100 pictures, 300 runs): two whole frames of the game run again, 4.48 ms; loading the
+  machine, 0.54; up to the drawing, 0.28; and once a picture, keeping and putting back the machine, 1.2.
+  Of the machine's time in the runs, the two SH-2s are 60%, the sound (the 68000 and the SCSP) 35%, the
+  VDP's phases 3.5%.
+- **The runs cannot start later.** A picture's camera is made in the frame the picture before was drawn
+  in, after that drawing, so the runs have to start where they do: runs started at the frame the picture is
+  drawn in gave pictures without the camera part of the way (351 of 600 differed).
+- **Pictures waiting in the GPU's queue** instead (`SATRECOMP_NO_REFRESH_WAIT=1`): in a hidden window
+  nothing waits there, so the clock set the pace and the long frame still overran it (GAME 53.7). What a
+  seen window does is not known.
+- 60 keeps its full speed: one run a picture, and its frames are paced a frame at a time, not a refresh.
+
+Not yet decided: whether and how to change this (the maintainer's choice).
