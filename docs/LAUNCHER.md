@@ -115,8 +115,10 @@ buttons.
 The Windows launcher has the updater of Mega Man 8 Recomp's,
 [WinSparkle](https://github.com/vslavik/winsparkle) 0.9.4 (pinned by its SHA-256), but it is off: it
 needs the public half of a signing key in `launcher/update-key.pub` and an update feed with each
-release, and this project has made no release yet. Built without that file, the launcher says on its
-Build page that it does not update itself. Updates are turned on with the first release.
+release, and the releases so far have neither. Built without that file, the launcher says on its Build
+page that it does not update itself: a new version is downloaded from the
+[Releases page](https://github.com/desmou/STHARecomp/releases), as on Linux. Updates are turned on in a
+later release.
 
 ## For RecompLauncher, and for scripts
 

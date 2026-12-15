@@ -1,14 +1,22 @@
 # Shining the Holy Ark Recomp
 
+[![GitHub stars](https://img.shields.io/github/stars/desmou/STHARecomp?style=flat)](https://github.com/desmou/STHARecomp)
+[![Windows and Linux preview](https://img.shields.io/github/v/release/desmou/STHARecomp?label=Windows%20%26%20Linux%20preview&color=blue)](https://github.com/desmou/STHARecomp/releases/latest)
+[![GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
+[![CI](https://github.com/desmou/STHARecomp/actions/workflows/ci.yml/badge.svg)](https://github.com/desmou/STHARecomp/actions/workflows/ci.yml)
+
 An unofficial native PC port, in progress, of the Sega Saturn game *Shining the Holy Ark* (USA, 1997),
 made by static recompilation on [satrecomp](https://github.com/tmcleroy/satrecomp). The game's SH-2
 code is translated to C++ ahead of time and runs on satrecomp's own machine: no emulator and no BIOS
 image is part of the port.
 
-> **Early work. There is nothing to download and play yet.** The game starts, its movies and title
-> run, a new game begins, and the opening's scenes and the first mine play, on translated code. See
-> [Status](#status) for what has not been looked at. A launcher that builds the game from your disc
-> is made from this repository ([The launcher](#the-launcher)), but no release of it has been made.
+> **An early preview, built on your own computer.** The game starts, its movies and title run, a new
+> game begins, and the opening's scenes, the first mine and the fight with Rodi play on translated
+> code, checked in runs with no window; towns and everything after the first mines have not been
+> looked at. Widescreen is experimental. No game is downloaded: on Windows and Linux,
+> [the launcher](https://github.com/desmou/STHARecomp/releases/latest) builds the port on your own
+> computer from this source and your own disc; elsewhere you build it yourself
+> ([Building](#building)). See [Status](#status) for what is wrong and what has not been looked at.
 
 **No game files are included.** You need a disc image you made from your own *Shining the Holy Ark*
 (USA) Saturn disc. This project cannot help you find game files.
@@ -80,7 +88,8 @@ if anywhere, is not known yet.
 `python launcher/package.py` makes one program for Windows and one for Linux that carry this
 repository's sources, build the game from your own disc on your PC (in about five minutes, with the
 build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
-release will hold, with `recomplauncher.json` for [RecompLauncher](https://recomplauncher.com). The
+[release](https://github.com/desmou/STHARecomp/releases) holds, with `recomplauncher.json` for
+[RecompLauncher](https://recomplauncher.com). The
 setup they run is `scripts/prepare_windows.ps1` or `scripts/prepare_linux.sh`, which bring the build
 tools and run `scripts/build_game.py`:
 
