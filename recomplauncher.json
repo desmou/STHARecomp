@@ -21,7 +21,7 @@
     "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "Shining-the-Holy-Ark-Recomp-Linux-x64"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
-    "done": ["{data}/Installations/d9f23feb6fa72ef3/MK-81306/ready"]
+    "done": ["{data}/Installations/68a23046b11de225/MK-81306/ready"]
   },
   "saves": ["{data}/saves", "{data}/settings.ini"],
   "folders": {

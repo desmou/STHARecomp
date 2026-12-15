@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion: 60 and 120 and more | Under way: part 1 (the camera) done; part 2 (in-between runs) next |
+| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera) and 2 (in-between runs) done, 60 and 120 a second; part 3 (cuts and stills) next; 180 and 240 a second left out (the maintainer's choice) |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -440,3 +440,67 @@ the camera `t` of the way from the picture before's. Without it nothing is regis
   back.
 - The game plays the same: the party's place and facing, peeked every frame, are the same with `t=0`,
   `t=0.5` and without.
+
+### Part 2: in-between runs (done)
+
+**Found.** The VDP1's swap is asked for by the game's vblank handler, which runs just after a frame ends, so
+a new picture can't be foreseen at a frame's start. So the port copies the machine before every frame (about
+0.7 ms), and after a frame in which the VDP1 drew a picture it runs that picture's frames again. They start
+from the copy taken before the frame in which the picture before was drawn, and go as far as the new drawing.
+The camera of the picture drawn at the start of frame 102 is made in frame 100, and frame 102 already makes
+the next one. So the game can't take "the last camera" in a run: it matches the camera made in a run with the
+one made in the same frame when it counted. Running a picture's frames again costs about 2.1 frames' work
+(4.8 to 7 ms on this computer, an i9-12900K). Restoring the copy costs 0.75 ms; nearly all the rest is the
+CPUs. Skipping the scroll screens' drawing in those runs took a run from about 9 ms to about 7 ms.
+
+**Made.** In the toolkit (branch `stha`, `3294aff`):
+
+- `Game::betweenRuns`, `BetweenFraction()` and `FrameNumber()` in runtime/game.h.
+- `Machine::Vdp1Drawings` and `RunToDraw`.
+- `Renderer::TakeDrawing` and `SetDrawingOnly`.
+- The GPU's pairs of framebuffers for pictures the game drew (`Gpu::SetGameDrawn`, `SetDrawings`, up to 7).
+- `Port::BetweenRunsBefore` and `BetweenRunsAfter`: controls kept per frame, the runs, everything put back
+  as run-ahead puts it back.
+- The `smooth_motion` feature for such a game: Off, 60 a second, 120 a second.
+- docs/VIDEO.md (Drawn by the game itself) and docs/FEATURES.md.
+
+Mega Man 8 takes none of these paths. In the game, `motion.cpp` now always registers its lift. It keeps the
+last 8 cameras with their frames, puts the camera part of the way in a run, and asks for pictures in between
+while the last three cameras are not all the same.
+
+**Checked** (shots every frame; each in-between picture compared with the camera test's, `STHA_CAMERA_TEST`,
+at the same fraction, which part 1 checked against the real pictures):
+
+| What | Pictures | In-between = camera test | Frame after = the game's own |
+| --- | --- | --- | --- |
+| The walk (`s20900`, frames 104 to 180), 60 a second | 36 new pictures | 36 of 36 (t = 0.5) | 36 of 36 |
+| The walk, 120 a second | 36 | 36, 36 and 36 of 36 (t = 0.25, 0.5, 0.75) | 36 of 36 |
+| The walk in widescreen (940 by 448), 60 and 120 | 36 | all identical, as above | 36 of 36 |
+| The turn (frames 392 to 418, a soldier walking by himself), 60 and 120 | 11 | all identical | 11 of 11 |
+| The battle camera's swing in (`s31100`, 743 to 765), 60 and 120 | 9 | all identical | 9 of 9 |
+| The swing back (867 to 899), 60 and 120 | 15 | all identical | 15 of 15 |
+
+- **Something new in every picture.** Over the walk, 72 of the 76 pictures shown at 60 a second differ from the
+  one before, and 144 of 153 at 120 (36 of 76 without the feature). A sheet of eight pictures shown in a row at
+  120, at an `--output` of 1920 by 1440, has the ENTER sign at the corridor's end a little larger in each.
+- **The game plays the same.** The party's place, facing and step counter, peeked every frame for 600 frames,
+  change on the same frames at every rate (Off, 60, 120, and 180 and 240 before they were taken out).
+- **Off is as before.** The walk's 200 frames with the feature off are identical to the build before this part.
+  The recording's check passes: "the interpreter and the translated code give the same state for 39300
+  frames" and "two runs are the same for 39300 frames".
+- **Mega Man 8 is the same.** Built against the toolkit before and after this part (its own sources and its
+  generated code, in a folder apart) and run through its `opening_stage.txt` recording with its smooth motion
+  at 120 and at 240, every shot is identical before and after: 9,099 of 9,099 at 120 (4,549 of them
+  in-between pictures) and 18,197 of 18,197 at 240 (13,647).
+- **What it costs** (the walk's 600 frames, no window, the best of two runs; this computer is an i9-12900K):
+  4.6 ms a frame off, 7.3 at 60, 10.9 at 120, 14.1 at 180, 17.8 at 240. The camera moves in 194 of the 300
+  pictures; while it moves that is about 9 ms of every 16.7 ms frame at 60, 14 at 120, 19 at 180 and 25 at
+  240.
+
+**180 and 240 a second: left out (the maintainer's choice, 2026-12-15).** The plan offered as many pictures as
+the screen shows (144, 240), counting on the game's drawing being cheap enough to run twice a frame. 120 a
+second runs it 1.5 times a frame, 180 runs it 2.5 times and 240 3.5 times. On this computer the game would slow
+down at 180 and 240 whenever the camera moves (19 and 25 ms of work in a 16.7 ms frame), and on a slower one
+sooner. Asked whether to keep 60 and 120 only, offer 180 and 240 for a very fast computer, or make as many as
+each frame has time for, the maintainer chose 60 and 120 only. The toolkit can still make up to 7 pictures in
+between, so it is a small change if that is ever wanted.

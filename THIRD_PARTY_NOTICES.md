@@ -17,8 +17,10 @@ from 2026-12-10, and for this project from 2026-12-14, all under the same licens
 - a filter on the data sectors the CD drive reads;
 - rumble that a game's sources ask for, passed to the gamepad;
 - for this game: the CD drive's "set filter range" command, and mosaic of 1 by 1 dots not counted as
-  left undone; and widescreen for a 3D view drawn inside a user clipping rectangle (the rectangle, and a
-  VDP2 window that matches it, widened with the picture, and the rest of the VDP1's work kept to 4:3).
+  left undone; widescreen for a 3D view drawn inside a user clipping rectangle (the rectangle, and a
+  VDP2 window that matches it, widened with the picture, and the rest of the VDP1's work kept to 4:3); and
+  smooth motion drawn by the game itself (the frames that made a picture run again from a copy of the
+  machine, with the game's camera part of the way, and what the VDP1 draws then shown in between).
 
 Everything the toolkit itself includes or downloads when building (SDL 3, Dear ImGui, libchdr, the
 Inter font and others) is listed, with its license, in
