@@ -74,8 +74,8 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
   (`Game::wideViewClip`): the rectangle and the sky's window widened with the picture, the sprite the
   game clears the picture with stretched over it, and the rest of the VDP1's work kept to 4:3.
 
-Rumble and widescreen are made; smooth motion is measured and waits on a choice (it needs new work
-in the toolkit, as the game makes 30 pictures a second of 3D that moves in perspective):
+Rumble and widescreen are made. Next: smooth motion, 60 pictures a second and 120 or more from the
+game's 30, by the game drawing its own pictures in between with the camera part of the way:
 [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) is the plan and says where each is.
 
 Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),

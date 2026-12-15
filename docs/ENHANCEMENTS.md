@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion on a 120 Hz screen | Stopped: measured and tried once; new toolkit work needed (question below) |
+| 3 | Smooth motion: 60 and 120 and more | Under way: going on at the maintainer's word; plan at the end of step 3 |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -355,3 +355,52 @@ dungeons, battles and scenes at 60 pictures a second instead of 30, on any scree
 projecting again from the camera, or leave it out and keep the game at its 30 pictures a second, as on the
 Saturn? The recommendation is to leave it out for now: the cost is high and the result unsure, and the game
 plays as it was made at 30. If it goes on, projecting from the camera is the surer way.
+
+### Going on: 60 and 120 and more
+
+The maintainer chose to go on (2026-12-15): pictures at 60 a second and at 120 or more.
+
+**Why the game makes 30, found then.** Each picture takes two vblanks by the game's design, not because of
+the work: the main CPU's loop (`0x06014E40`) starts a picture (`0x060053EA`: the second CPU is set to draw the
+scene, and the main CPU waits for a vblank, at which the vblank handler, `0x0600FB06`, swaps the VDP1's
+framebuffers and sends the new list), runs one tick of the game (`0x06014B68`), and then waits for another
+vblank (the byte at `0x0602B428`, counted up by `0x06016164`, at `0x06014EAC`). With four times the CPU time
+(an overclock tried in the toolkit, then taken out) it still made 100 pictures in 200 frames. With the second
+wait taken out (the interpreter running a changed copy of the program), it made 200 in 200, but the party
+walked about twice as far for the same 70 frames of Up: **the game's logic is one tick a picture**, and
+nothing scales it by the time that passed. Drawing at 60 would make the game run at double speed. So 60, like
+120, has to come from pictures in between, made by the port.
+
+**The way: the game draws its own in-between pictures.** That test also showed the game's drawing is cheap
+enough to run twice a frame. An in-between picture at a fraction `t` of the way from picture `i-1` to picture
+`i` is made by the game itself: from a copy of the machine at the moment picture `i`'s scene is set up, with
+the camera put `t` of the way from picture `i-1`'s place and facing to picture `i`'s, the second CPU draws the
+scene, its command list is kept, and the machine is put back. The walls, floor and ceiling come out exact
+(perspective, polygons coming into view, the depth order: the game's own); things that move by themselves
+are where picture `i` has them (they move 30 times a second, the camera 60 or 120). The toolkit's run-ahead
+already copies, runs and puts back the machine, the renderer and the GPU's framebuffers (`Port::RunAhead`).
+Matching polygons (tried, above) and projecting them again are not needed.
+
+The plan, each part checked before the next:
+
+1. **The camera (the game's sources).** Where the party's place and facing are kept (and their step and
+   turn in progress), where the main CPU makes the view matrix from them, and the same for the battles'
+   and the scenes' cameras. A lift there can give the camera another place in an in-between run. Checked
+   by peeks over the recording's walk and turns, and a run with the camera moved half a step drawing the
+   corridor half a step back.
+2. **In-between runs (the toolkit).** `Game::betweenDraw` (or such): for each in-between picture, the
+   machine copied at the picture's start, the game's hook told the fraction, run until the second CPU's
+   list is done, the VDP1's commands kept for that picture, the machine put back. The in-between pictures'
+   own framebuffers (they exist for smooth motion) are drawn from those lists; the VDP2 is as the frame
+   has it. A frame with no new picture gets them too, so that 30 a second becomes 60 at 60 Hz, 120 at
+   120 Hz, and as many as the screen shows (144, 240). The newest picture is shown a frame later than
+   now (about 17 ms more delay), as with Mega Man 8's smooth motion.
+3. **Cuts and stills.** No in-between where the camera jumps (a scene's cut, a door, a map change, the
+   battle's start) or where nothing moved; menus and 2D screens unchanged.
+4. **The battles and the scenes**: their cameras, the same way.
+5. **Checks**: with the feature off the check passes and the pictures are as before; at `--output` 8x,
+   a walk, a turn, a battle camera's swing and a scene cut, frame by frame, show the camera part of the
+   way and nothing else changed; the time it takes per frame; `docs/SMOOTH_MOTION.md`; the feature
+   offered as `smooth_motion` (as Mega Man 8's) on the launcher's Options page.
+
+Estimate: the camera 1 to 2 sessions, the toolkit's in-between runs 2 to 4, cuts, battles and scenes 1 to 2.
