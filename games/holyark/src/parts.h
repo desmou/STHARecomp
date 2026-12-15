@@ -6,5 +6,6 @@ namespace holyark {
 
 void RegisterWidescreen(); // widescreen.cpp
 void RegisterRumble();     // rumble.cpp
+void RegisterMotion();     // motion.cpp
 
 } // namespace holyark

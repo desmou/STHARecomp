@@ -30,6 +30,7 @@ void RegisterGame() {
         }
     }
     holyark::RegisterWidescreen();
+    holyark::RegisterMotion();
     holyark::RegisterRumble(); // (after the line above: it runs that Game::frame too)
 }
 

@@ -37,6 +37,30 @@ constexpr uint32_t kPartyZ = 0x060219CC;
 // Which way it faces (a word): 0 is +x, 0x4000 +z, 0x8000 -x, 0xC000 -z; turning left adds 0x4000
 constexpr uint32_t kPartyFacing = 0x06021A0C;
 
+// --- The camera -------------------------------------------------------------------------------------------
+//
+// Once a picture the main CPU makes the camera's matrix (kCameraBuild, from the routine that moves the map's
+// objects, 0x0602E828): a look from the eye to the point looked at, each three longs (x, y, z, 16.16 fixed
+// point, y down), with a roll (a word, 0x10000 a whole turn). With kCameraMode 1 to 3 two more turns, by the
+// words kCameraTurnA and kCameraTurnB, go round it, and with 1 or 2 kCameraRise is added to the height of both
+// points. The matrix goes to 0x06046A00 (the one before to 0x06046A40), from which the drawing takes the view
+// (0x06040A64). Nothing else of the view is worked out from the party: on the map the eye is 0x2A behind the
+// party and the point looked at 0x26 ahead (both 0x38 up), the second of the map's objects (0x06021A4C, the
+// party being the first) half a square ahead, and each picture the game works both out again (0x0602E3FE on),
+// first keeping the picture before's in kEyeBefore and kTargetBefore.
+constexpr uint32_t kCameraBuild = 0x0603EDA0;
+constexpr uint32_t kCameraBuildSize = 0x144; // (with its constants)
+constexpr uint64_t kCameraBuildHash = 0x1B39BC32A86A0886ull;
+constexpr uint32_t kEye = 0x060260A0;
+constexpr uint32_t kTarget = 0x06026070;
+constexpr uint32_t kEyeBefore = 0x06026040;
+constexpr uint32_t kTargetBefore = 0x06026030;
+constexpr uint32_t kCameraRoll = 0x06021874;
+constexpr uint32_t kCameraMode = 0x0602187A; // (a byte)
+constexpr uint32_t kCameraTurnA = 0x06021872;
+constexpr uint32_t kCameraTurnB = 0x060262FC;
+constexpr uint32_t kCameraRise = 0x060262B8;
+
 // --- Battles ----------------------------------------------------------------------------------------------
 //
 // A byte that is 1 from the moment a battle starts (the screen it starts on) until it is over and its last

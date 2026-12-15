@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion: 60 and 120 and more | Under way: going on at the maintainer's word; plan at the end of step 3 |
+| 3 | Smooth motion: 60 and 120 and more | Under way: part 1 (the camera) done; part 2 (in-between runs) next |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -404,3 +404,39 @@ The plan, each part checked before the next:
    offered as `smooth_motion` (as Mega Man 8's) on the launcher's Options page.
 
 Estimate: the camera 1 to 2 sessions, the toolkit's in-between runs 2 to 4, cuts, battles and scenes 1 to 2.
+
+### Part 1: the camera (done)
+
+**Found.** The view is made from a handful of values, the same on the map, in the battles and in the scenes
+(holyark.h, the camera). Once a picture the main CPU calls `0x0603EDA0` (from `0x0602E828`, at the end of the
+routine that moves the map's objects), which makes the camera's matrix: a look from the eye (`0x060260A0`, x y z
+in 16.16, y down) to the point looked at (`0x06026070`), with a roll (`0x06021874`), two more turns by mode
+(`0x06021872`, `0x060262FC`) and a height (`0x060262B8`). It goes to `0x06046A00`, and the drawing takes the view
+from there (`0x06040A64`). The call graphs of the walk, a scene (`s8900`), the mine with a message (`s24900`)
+and the battle with Rodi (`s31100`) all have it once a picture. On the map the party is the first of the map's
+64 objects (0x11C bytes each, place at +0x94, facing at +0xDC: `0x060219C4`, `0x06021A0C`), the eye 0x2A behind
+it and the point looked at 0x26 ahead; a step is 160 (0xA0) in 9 pictures, eased (6, 12, 18, 24, 24, 24, 24, 24
+and 4 a picture); a quarter turn 7 pictures, eased (frames 397 to 409 of the walk's recording). The game works
+both points out again every picture, from the party; it keeps the picture before's in `0x06026040` and
+`0x06026030`. In a battle the same eye and point looked at swing in to the enemy and back (frames 745 to 761 and
+869 to 897 of `s31100`'s recording). A scene's inset view (a window with a view of its own, `s8900` frame 800)
+has a camera of its own (a look-at from `0x0604562C`): for part 4.
+
+**Made.** `games/holyark/src/motion.cpp`: a lift on `0x0603EDA0` (address, size and hash in holyark.h) that
+can put those values part of the way from the picture before's before the game makes the matrix, and returns
+for the game's own routine to run. For now only a test uses it: `STHA_CAMERA_TEST=t` draws every picture with
+the camera `t` of the way from the picture before's. Without it nothing is registered.
+
+**Checked** (the recording's walk from `s20900`, shots every frame):
+
+- `t=0` draws each picture as the one before was seen: frames 100 to 181 of the walk, 82 of 82 identical to
+  the real run's picture one back (two frames back), while 72 of them differ from it in the real run.
+- The turn: 28 of 34 identical; the other 6 differ only round a soldier walking down the corridor by himself
+  (things that move on their own are where their own picture has them).
+- The battle's swings: every frame is identical to the real picture one back, or differs only in a box round
+  Rodi (his own animation, the slash's sparks); the room never.
+- `t=0.5`: the sign at the corridor's end is between the real pictures' in every frame it grows (100 dots wide
+  between 98 and 102, ... 165 between 154 and 173), and a sheet of the three shows the corridor half a picture
+  back.
+- The game plays the same: the party's place and facing, peeked every frame, are the same with `t=0`,
+  `t=0.5` and without.
