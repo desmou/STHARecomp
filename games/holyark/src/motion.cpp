@@ -15,8 +15,13 @@
 //
 // STHA_CAMERA_TEST=t (a fraction): every picture is drawn with the camera that much of the way from the
 // picture before's, for checking the camera alone (0: each picture as the one before was seen; 1: as the game
-// has it).
+// has it). STHA_CAMERA_LOG=path: each camera the game makes, in the frames that count, a line in that file
+// (frame, mode, eye x y z, point looked at x y z, roll, the two turns, height; for finding cuts), and with the
+// feature on whether each new picture gets pictures in between ("picture FRAME moved", or still, cut, no camera
+// of its own).
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdint>
 #include <cstdlib>
 #include <iterator>
@@ -84,7 +89,8 @@ namespace {
         return c;
     }
 
-    double g_test = -1; // (STHA_CAMERA_TEST)
+    double g_test = -1;      // (STHA_CAMERA_TEST)
+    FILE *g_log = nullptr;   // (STHA_CAMERA_LOG)
     // The cameras the game made in the frames that count, the last few (by how many there have been), with the
     // frames they were made in
     struct Built {
@@ -93,8 +99,57 @@ namespace {
     };
     constexpr uint64_t kKept = 8;
     Built g_built[kKept];
-    uint64_t g_count = 0, g_countAsked = 0;
+    uint64_t g_count = 0;
+    uint64_t g_pictureFrame = 0; // (the frame the picture before was drawn in: BetweenWanted)
     uint64_t g_loads = 0;
+
+    // From one picture's camera to the next's, a move the camera makes, which a picture in between can show part
+    // of the way: not a cut. Over the setup's recording (17,088 cameras: the opening's scenes, the mines, the
+    // battles) the eye and the point looked at go at most 24 a picture (a step is 160 in 9 pictures) and the
+    // view turns at most 23.5 degrees (a quarter turn is 7 pictures); a cut moved them 1,214 and turned it 90,
+    // and after a scene changes the game makes no camera for a while (31 to 139 frames).
+    constexpr int64_t kMostMove = 64 << 16;       // (16.16)
+    constexpr double kMostTurn = 45;              // degrees
+    constexpr uint64_t kMostFramesBetween = 4;    // (a picture of the game's takes 2, at times 3)
+
+    double Length(const int32_t a[3], const int32_t b[3]) {
+        double sum = 0;
+        for (int i = 0; i < 3; i++) {
+            const double d = static_cast<double>(a[i]) - b[i];
+            sum += d * d;
+        }
+        return std::sqrt(sum);
+    }
+
+    // The angle between the two views, in degrees
+    double ViewTurn(const Camera &a, const Camera &b) {
+        double da[3], db[3], la = 0, lb = 0, dot = 0;
+        for (int i = 0; i < 3; i++) {
+            da[i] = static_cast<double>(a.target[i]) - a.eye[i];
+            db[i] = static_cast<double>(b.target[i]) - b.eye[i];
+            la += da[i] * da[i];
+            lb += db[i] * db[i];
+            dot += da[i] * db[i];
+        }
+        if (la == 0 || lb == 0) {
+            return 0;
+        }
+        return std::acos(std::clamp(dot / std::sqrt(la * lb), -1.0, 1.0)) * 180 / 3.14159265358979323846;
+    }
+
+    double AngleTurn(uint16_t a, uint16_t b) {
+        return std::abs(static_cast<int16_t>(b - a)) * 360.0 / 65536;
+    }
+
+    bool Smooth(const Built &from, const Built &to) {
+        const Camera &a = from.camera, &b = to.camera;
+        if (to.frame - from.frame > kMostFramesBetween || a == b) {
+            return false; // (not the picture before's, or nothing moved)
+        }
+        return Length(a.eye, b.eye) <= kMostMove && Length(a.target, b.target) <= kMostMove && ViewTurn(a, b) <= kMostTurn &&
+               AngleTurn(a.roll, b.roll) <= kMostTurn && AngleTurn(a.turnA, b.turnA) <= kMostTurn &&
+               AngleTurn(a.turnB, b.turnB) <= kMostTurn && std::abs(static_cast<int64_t>(b.rise) - a.rise) <= kMostMove;
+    }
 
     // The camera's matrix is about to be made from the values in memory
     bool CameraBuilt(Guest &guest) {
@@ -105,9 +160,11 @@ namespace {
             // frame when it counted, and the one it made before that: the picture is drawn that much of the way
             // from the one to the other.
             for (uint64_t n = g_count; n > 1 && n + kKept > g_count + 1; n--) {
-                const Built &built = g_built[(n - 1) % kKept];
+                const Built &built = g_built[(n - 1) % kKept], &before = g_built[(n - 2) % kKept];
                 if (built.frame == satrecomp::FrameNumber() && built.camera == now) {
-                    Write(guest, Between(g_built[(n - 2) % kKept].camera, now, t));
+                    if (Smooth(before, built)) {
+                        Write(guest, Between(before.camera, now, t));
+                    }
                     break;
                 }
             }
@@ -118,27 +175,44 @@ namespace {
         }
         if (satrecomp::StateLoads() != g_loads) {
             g_loads = satrecomp::StateLoads();
-            g_count = g_countAsked = 0;
+            g_count = 0;
+            g_pictureFrame = 0;
         }
         g_built[g_count % kKept] = {satrecomp::FrameNumber(), now};
         g_count++;
+        if (g_log) {
+            std::fprintf(g_log, "%llu %u %d %d %d %d %d %d %u %u %u %d\n", static_cast<unsigned long long>(satrecomp::FrameNumber()),
+                         guest.Read8(kCameraMode), now.eye[0], now.eye[1], now.eye[2], now.target[0], now.target[1], now.target[2],
+                         now.roll, now.turnA, now.turnB, now.rise);
+        }
         if (g_test >= 0 && g_count > 1) {
             Write(guest, Between(g_built[(g_count - 2) % kKept].camera, now, g_test));
         }
         return false; // (the game's routine makes the matrix)
     }
 
-    // A new picture has been drawn: pictures in between it and the one before if the camera has been moving (the
-    // last three it made are not all the same: the newest picture's may be the last but one)
+    // The VDP1 has drawn a new picture in this frame: pictures in between it and the one before if its camera
+    // moved from the one before's, and did not jump. Its camera is the last the game made before this frame (one
+    // made in it is the next picture's), and made since the picture before was drawn (else it has none of its
+    // own: a picture of the 2D, or the same view drawn again).
     bool BetweenWanted() {
-        const bool built = g_count != g_countAsked;
-        g_countAsked = g_count;
-        if (!built || g_count < 3) {
-            return false;
+        const uint64_t drawnIn = satrecomp::FrameNumber(), before = g_pictureFrame;
+        g_pictureFrame = drawnIn;
+        const char *why = "no camera";
+        bool wanted = false;
+        for (uint64_t n = g_count; n > 1 && n + kKept > g_count + 1; n--) {
+            const Built &built = g_built[(n - 1) % kKept], &previous = g_built[(n - 2) % kKept];
+            if (built.frame >= drawnIn) {
+                continue;
+            }
+            wanted = built.frame >= before && Smooth(previous, built);
+            why = built.frame < before ? "no camera of its own" : wanted ? "moved" : previous.camera == built.camera ? "still" : "cut";
+            break;
         }
-        const Camera &a = g_built[(g_count - 1) % kKept].camera, &b = g_built[(g_count - 2) % kKept].camera,
-                     &c = g_built[(g_count - 3) % kKept].camera;
-        return !(a == b) || !(b == c);
+        if (g_log) {
+            std::fprintf(g_log, "picture %llu %s\n", static_cast<unsigned long long>(drawnIn), why);
+        }
+        return wanted;
     }
 } // namespace
 
@@ -151,6 +225,9 @@ void RegisterMotion() {
     registered = true;
     if (const char *test = std::getenv("STHA_CAMERA_TEST")) {
         g_test = std::atof(test);
+    }
+    if (const char *log = std::getenv("STHA_CAMERA_LOG")) {
+        g_log = std::fopen(log, "w");
     }
     static const Lift lifts[] = {
         {"CameraBuild", kCameraBuild, kCameraBuildSize, kCameraBuildHash, CameraBuilt},

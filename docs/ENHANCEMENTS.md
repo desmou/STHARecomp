@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera) and 2 (in-between runs) done, 60 and 120 a second; part 3 (cuts and stills) next; 180 and 240 a second left out (the maintainer's choice) |
+| 3 | Smooth motion: 60 and 120 and more | Under way: parts 1 (the camera), 2 (in-between runs, 60 and 120 a second) and 3 (cuts and stills) done; part 4 (the battles and the scenes: the VDP2's layers that follow the camera) next; 180 and 240 a second left out (the maintainer's choice) |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -504,3 +504,57 @@ down at 180 and 240 whenever the camera moves (19 and 25 ms of work in a 16.7 ms
 sooner. Asked whether to keep 60 and 120 only, offer 180 and 240 for a very fast computer, or make as many as
 each frame has time for, the maintainer chose 60 and 120 only. The toolkit can still make up to 7 pictures in
 between, so it is a small change if that is ever wanted.
+
+### Part 3: cuts and stills (done)
+
+**Found.** Every camera the game made over the whole setup recording, logged (`STHA_CAMERA_LOG`): 17,088 of
+them, from the opening's scenes to the mines and the battles, all in mode 0.
+
+- **Ordinary moves are small.** From one picture's camera to the next, the eye and the point looked at go at
+  most 24 (the walk's step: 160 in 9 pictures). The view turns at most 23.5 degrees (a quarter turn in 7
+  pictures). The battles are fought in the corridor itself, and their camera's swings stay within these too.
+- **Jumps are large.** There is one cut where the camera is made in every picture (frame 6040: 1,214 and 90
+  degrees). There are three scene changes after which the game makes no camera for a while (31, 102 and 139
+  frames), and the next camera is 1,160 to 5,854 away.
+- **A picture's camera** is the last the game made before the frame the picture was drawn in. A camera made in
+  that frame is the next picture's. A picture with no camera made since the picture before has none of its
+  own: a picture of the 2D, or the same view drawn again.
+
+**Made.**
+
+- **In the game** (`motion.cpp`), a picture gets pictures in between only when its camera was made since the
+  picture before, within 4 frames of the camera before it, and changed. The change must also be a move and not
+  a jump: the eye and the point looked at at most 64, the view and the turns at most 45 degrees (well over
+  ordinary moves, well under the jumps). In a run the camera is put part of the way only under the same rule.
+- **In the toolkit** (`88dca50`), the port asks the game about every new picture, so the game always knows
+  which picture is being drawn.
+- **`STHA_CAMERA_LOG=path`** writes each camera and each picture's answer ("moved", "still", "cut", "no camera
+  of its own"), for finding cuts.
+
+**Checked** (shots every frame at 60 and at 120, against the run without the feature; a picture that gets
+none must be the game's own on both its frames, every picture shown):
+
+| Where | Pictures | Moved: in between shown | Moved: nothing to see | Still | Cut | No camera (of its own) | In between where none was wanted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| The opening, recording 4500 to 7000 (60) | 1,158 | 197 | 321 | 497 | 4 | 139 | 0 |
+| The opening, 4500 to 6800 (120) | 1,058 | 198 | 320 | 397 | 4 | 139 | 0 |
+| The map change, 18000 to 18900 (60, and the same at 120) | 448 | 66 | 0 | 311 | 1 | 70 | 0 |
+
+- At every cut and every scene change, the pictures shown are the game's own, so the cut is seen when it is
+  seen without the feature.
+- The walk (`s20900`) is still exact: at 60 and 120 every in-between picture is identical to the camera test's
+  at the same fraction, and every frame's own picture to the game's (36 of 36 in each).
+- Off is the Saturn: the recording's check passes ("the interpreter and the translated code give the same state
+  for 39300 frames", "two runs are the same for 39300 frames").
+- **Moving pictures with nothing in between to see (321 of them in the opening).** The opening's green grid
+  and the new-game and name-entry screens over it are the VDP2's rotation screen, which the game turns with
+  the camera. The VDP1 draws only the menus there, so the pictures drawn in between are the game's own. Nothing
+  is wrong on the screen, but the runs there are work for nothing.
+
+**Found for part 4: the VDP2's layers that follow the camera.** An in-between picture has the VDP2's layers as
+the frame has them. Outdoors the game scrolls a background with the camera's turn: distant hills on the
+horizon. In the map change's run, 39 of the 66 moving pictures are identical to the camera test (7 more within
+8 levels). The other 27 differ only in the horizon band (lines 187 to 308), where the hills show past the 3D,
+by up to 136 levels. In the opening's snowy scene a layer behind the ground differs by at most 6 levels. So
+while turning outdoors, the hills move 30 times a second while the 3D moves at 60 or 120. Part 4 is to move
+such layers part of the way too.
