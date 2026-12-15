@@ -11,7 +11,7 @@ where each step is, and a step's own section gets what was found.
 | 0 | Battles (and a town) in an input recording | Stopped: the battles are in; a town would double the setup (question below) |
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
-| 3 | Smooth motion on a 120 Hz screen | Not started |
+| 3 | Smooth motion on a 120 Hz screen | Stopped: measured and tried once; new toolkit work needed (question below) |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -289,3 +289,69 @@ would take.
 Done when `smooth_motion` is offered, a walk and a turn in the dungeon recording show walls and floor part of
 the way in each in-between picture (`--shot-every` at a large output, compared frame by frame), a scene cut
 shows nothing in between, the check passes with it off, and `docs/SMOOTH_MOTION.md` says what was measured.
+
+### Measured
+
+In runs with no window, from save states of the recording:
+
+- **30 pictures a second, everywhere.** The VDP1 drew 291 times in 581 frames of a walk in the first
+  mine, 299 in 600 frames later in the mine, 299 in 600 of the fight with Rodi, 300 in 600 of a 3D scene.
+  Shot every frame over a step forward (frames 20991 to 21099), the picture changes on every other frame,
+  36 times in a row while walking: every picture moves.
+- **The walls, the floor and the ceiling are all the VDP1's polygons** (textured four-sided ones, drawn by
+  the second CPU): the outlines of a walk's command list show all three.
+- **A polygon cannot be told from one picture to the next by what the VDP1 is given.** The lists are sorted
+  by depth and change in length and order as the view moves: two pictures of the walk have 109 and 125
+  drawings, and only 23 of the first 109 are the same kind at the same place in the second. The commands
+  hold the corners on the screen, the texture and the mode, nothing else: the depth the second CPU works
+  out is not in them (their last word reads `0x5555` or 0), and the word that is free in a sprite is used
+  for gouraud shading here.
+- **The game's 3D code has more.** The second CPU's polygon writer (from `0x060103FE`) goes through each
+  model's faces (12 bytes each, `r8`) and their vertices (`r7`), whose transformed records (16 bytes:
+  depth at +12, the screen place at +20 and +24) the vertex transform (`0x06010250`) makes with the
+  hardware divider; the view's centre is 168,104 and its size 336 by 208 (`GBR+0x94`, `GBR+0x330`). So the
+  model, the face and each corner's depth are there while it draws, if a lift keeps them.
+- **The toolkit's in-between pictures** move what a game names as a whole, by its local coordinates, and a
+  frame in which the VDP1 did not swap gets no movement of the VDP1's work. At 30 pictures a second every
+  other frame is one of those: as it is, smooth motion would move nothing of this game's 3D, at 60 Hz or
+  at 120.
+
+### First try: one corridor walk
+
+Two pictures of the walk (frames 21022 and 21023 of the recording), each polygon of the newer one matched to
+one of the older by texture, size and nearness, and drawn half way (outlines, compared by eye; a program of
+our own, nothing in the port). Most of the corridor's walls come out half way, as they should. But 22 of
+the 108 matches had a second candidate within 8 dots, and some were plainly wrong: the floor, ceiling and
+wall pieces repeat the same texture, so a piece is taken for its neighbour, and half way it moves the wrong
+way. 16 of the newer picture's polygons had no partner and would appear with no movement. Matching by what
+is on the screen is not good enough: the names have to come from the game's 3D code, as planned.
+
+### Stopped: what is left, and the choice
+
+What it would take, in the order it would be done:
+
+1. **Names, in the game's sources.** Find how the main CPU hands the second one its models (which model,
+   which map square or character, which matrix) and lift the polygon writer so that each polygon carries
+   a name that stays the same while it is seen: the model drawn and its face. And a way to give the names
+   to the renderer beside the command table, as the commands have no room for them.
+2. **In the toolkit, polygons whose corners move apart:** each quad matched by name to the picture
+   before's and each corner drawn part of its own way, with what has no match drawn where it is.
+3. **In the toolkit, in-between pictures across a frame with no new picture,** so that a game that makes
+   30 pictures a second gets 60 at 60 Hz and 120 at 120 Hz: the newest picture shown a frame later than
+   now (about 17 ms more delay), or guessed ahead.
+4. Then the battles' and scenes' characters, the scene cuts (nothing in between), and the checks.
+
+Another way is to skip the matching: keep each corner's depth (step 1, without names), and make an
+in-between picture by projecting the newer picture's polygons again from the camera part of the way back.
+Exact for the walls, floor and ceiling, which do not move; only near for the characters. It needs the
+camera's place and facing from the game, and the toolkit work of steps 2 and 3 in another form.
+
+Either way is new work in the toolkit and the game, larger than widescreen and rumble together: about five
+to ten sessions like the ones these took, and the result is not sure (new polygons appearing at the view's
+edges with no movement, polygons that cross in depth order changing places half way). The gain: the
+dungeons, battles and scenes at 60 pictures a second instead of 30, on any screen.
+
+**Question for the maintainer:** go on with smooth motion for this game, by names (the plan) or by
+projecting again from the camera, or leave it out and keep the game at its 30 pictures a second, as on the
+Saturn? The recommendation is to leave it out for now: the cost is high and the result unsure, and the game
+plays as it was made at 30. If it goes on, projecting from the camera is the surer way.
