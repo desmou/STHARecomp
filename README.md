@@ -39,6 +39,10 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   walking, turning and the battles' camera go smoothly. Off by default: Smooth motion on the
   launcher's Options page or the menu's Display page. What moves by itself still moves at 30, and so
   do the far mountains outdoors: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
+- **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures
+  sent to the screen (FPS, amber), the Saturn's frames (GAME, green, 60 at full speed) and how many of
+  the pictures were new (NEW, blue): 30 in the 3D without smooth motion, 60 or 120 with it while the
+  camera moves. Off by default: FPS counter on the menu's Display page.
 
 ## The disc
 
@@ -68,6 +72,7 @@ played it in a window or listened to it yet.
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
 | Widescreen | **Experimental**, off by default. The 3D view fills a 16:9 picture, compared frame by frame with the 4:3 one over the recording and six random battles in runs with no window; the battles' rooms end at the sides, and more is in [docs/WIDESCREEN.md](docs/WIDESCREEN.md#known-issues). Not played by hand. |
 | Smooth motion | Off by default; 60 or 120 a second. Measured in pictures written to files: every picture in between of a walk, a turn and the battles' camera is the game's own drawing with the camera part of the way, and there are none at cuts, in the menus or where nothing moved. The far mountains outdoors still step at 30. Not yet watched on a real screen: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md). |
+| FPS counter | Off by default. Checked in a hidden window, the camera turning for over a second: NEW read 29.9, 59.8 and 80.7 with smooth motion off, at 60 and at 120 (at 120, twice GAME), and GAME 0 while paused; drawn on the pictures in between too, through a shader, and with the software renderer (FPS and GAME only). With it off, the pictures are byte for byte as before. |
 | Rumble | On by default, and can be turned off. Each moment (hurt, knocked out, an enemy destroyed, a boss beaten) read from everyone's life once a frame in battle, and checked in runs with no window: the fight with Rodi in the recording, and random battles in the mine below. Not yet felt on a real gamepad. Only Rodi is known as a boss so far. |
 
 What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
@@ -82,9 +87,11 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - Smooth motion drawn by the game itself (`Game::betweenRuns`): after a frame in which the VDP1 drew
   a picture, the frames that made it run again from a copy of the machine, with the game's camera
   part of the way; what the VDP1 draws then is shown in between, and the machine is put back.
+- An FPS counter on the Display page, and the readout drawn on the pictures in between as well, so that a
+  note on the screen (or the counter) no longer stops smooth motion.
 
-Rumble, widescreen and smooth motion are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md) says
-how each was made and checked, and what is left open.
+Rumble, widescreen, smooth motion and the FPS counter are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md)
+says how each was made and checked, and what is left open.
 
 Not looked at yet: random battles (beyond a few won in runs of our own in the mine below the first),
 towns, every dungeon after the first, the other bosses, saves, the CD audio track. The graphics card leaves out

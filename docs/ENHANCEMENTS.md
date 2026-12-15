@@ -4,7 +4,8 @@ Part of [Shining the Holy Ark Recomp](../README.md). The plan for the three thin
 its own, as [Mega Man 8 Recomp](https://github.com/desmou/MM8Recomp) added them to that game, taken one at a
 time in the order below. Each step says what is there to build on, what has to be found out about the game,
 what is to be made, and when it is done. This file is kept up to date as the work goes: the table below says
-where each step is, and a step's own section gets what was found.
+where each step is, and a step's own section gets what was found. Step 4, an FPS counter, was asked for
+after the three.
 
 | Step | What | State |
 | --- | --- | --- |
@@ -12,6 +13,7 @@ where each step is, and a step's own section gets what was found.
 | 1 | Rumble | Done |
 | 2 | Widescreen (experimental) | Done (a town not seen: none is in a recording) |
 | 3 | Smooth motion: 60 and 120 and more | Done: 60 and 120 a second, drawn by the game ([SMOOTH_MOTION.md](SMOOTH_MOTION.md)); the far mountains outdoors step at 30 a second (question under part 4); 180 and 240 a second left out (the maintainer's choice) |
+| 4 | FPS counter | Done |
 
 States: Not started, Under way, Done, Stopped (with the reason, and the question for the maintainer).
 
@@ -653,3 +655,59 @@ recommendation is to do it, after this plan, as a step of its own. Until then th
 
 **Made.** `docs/SMOOTH_MOTION.md` (what it does, what was measured, the known issues), the README (what the
 port adds, the status, the toolkit), `docs/LAUNCHER.md`, the launchers and `recomplauncher.json`.
+
+## Step 4: an FPS counter
+
+As the PS2 recomps have one (Mega Man X8 Recomp and the others on ps2-native-recomp): in the top left
+corner, the pictures shown a second in amber and the game's own frames in green, over the last second and
+written four times a second. Mega Man 8 Recomp has none.
+
+### Found
+
+- The two PS2 rates do not tell smooth motion on from off here. The port sends the screen a picture every
+  frame, 60 a second, with or without it; with it at 60, every other one is a picture in between instead
+  of the same picture again. So a third rate was needed: the new pictures.
+- The toolkit's readout (the notes over the picture: paused, the speed, a state saved) was blended onto the
+  frame's own picture only, and while one showed there were no pictures in between
+  (`Gpu::Betweens()` gave none). A counter drawn as a readout would have stopped what it was there to show.
+
+### Made
+
+- **In the toolkit** (`satrecomp/COMMIT`): FPS counter on the Display page (`fps_counter`, Off or On, Off
+  by default). Three lines on a dark panel: `FPS` (amber, the PS2 recomps' colour), the pictures sent to
+  the screen; `GAME` (green), the Saturn's frames run; `NEW` (blue), how many of the pictures sent were new
+  ones of the VDP1's, the game's own the first time each is shown and the pictures in between. The GPU
+  counts those (`NewPicturesShown`); the frontend takes the rates over the last second and the readout
+  draws them. With the software renderer there is no NEW. What the VDP2 alone changes (a film) is not
+  counted as new.
+- **The readout on the pictures in between:** each gets it as it is shown, so the counter and every note
+  now leave smooth motion going; only the menu stops it. The features' texts say so.
+- No launcher option: one more setting there was not worth it, and the menu's is kept from one start to
+  the next.
+
+### Checked
+
+- **The rates** (hidden window, from the mine walk's saved state, the camera turning from frame 60 to 400,
+  the counter read at frame 300):
+
+  | Smooth motion | FPS | GAME | NEW |
+  | --- | --- | --- | --- |
+  | Off | 59.8 | 59.8 | 29.9 |
+  | 60 a second | 59.8 | 59.8 | 59.8 |
+  | 120 a second | 80.7 | 40.4 | 80.7 |
+
+  NEW is half of GAME, all of it, and twice it, as it should be with every picture moving. A run at 60 with
+  a picture written every frame had every picture differ from the one before, and a trace of the count
+  had every one counted. Paused: FPS 120.0 (the same picture sent with the screen), GAME 0.0, NEW 0.0, the
+  pause note beside it. Through a shader (CRT Geom) and with the software renderer the rates were right as
+  well.
+- **On the pictures in between:** the first picture in between at 120, written as it was shown, has the
+  counter on it.
+- **At 120 the game ran at two thirds of its speed** while the camera turned (GAME 40.4), in that hidden
+  window. The build from before (the release's toolkit) did the same over the walk, and the counter cost
+  nothing that could be measured: with it on, off, and before it, the pictures went up at 92 to 94 a
+  second while walking and at 118 to 120 once standing still. It is in
+  [SMOOTH_MOTION.md](SMOOTH_MOTION.md)'s known issues; a window that is seen is not yet timed.
+- **Off is as before:** from the same saved state, 300 frames with smooth motion off and 300 at 120 (with
+  their 300 pictures in between) are byte for byte what the build from before draws. The recording's check
+  passes.

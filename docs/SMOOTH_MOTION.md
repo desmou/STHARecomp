@@ -12,6 +12,11 @@ more:
 python tools/dev.py run -- --features smooth_motion=1
 ```
 
+To see it working, turn on FPS counter on the same Display page (or add `fps_counter=1` to the
+features). NEW, the third of its rates, counts the pictures that were new: 30 a second in the 3D with
+smooth motion off, 60 or 120 with it while the camera moves, and back to 30 where it stands still. FPS
+is the pictures sent to the screen, new or not, and GAME the Saturn's frames, 60 at full speed.
+
 Nothing is guessed from the pictures, as a television's motion smoothing does. The game draws the
 pictures in between itself, and the game itself runs exactly as before:
 
@@ -75,13 +80,16 @@ What it does not do, and what is not known:
   maintainer ([docs/ENHANCEMENTS.md](ENHANCEMENTS.md), step 3, part 4).
 - Things that move by themselves (the people, the enemies, the spells' effects) move at the game's 30.
 - What is seen is a frame (1/60 s) later than without it.
-- Each picture in between is the game's frames run again: 120 needs a fast computer. In the opening's
+- Each picture in between is the game's frames run again: 120 needs a fast computer. In a hidden window
+  (i9-12900K, a 120 Hz screen), the game kept its full speed at 60, but at 120 it ran at about two thirds
+  of it while the camera turned (GAME 40 on the FPS counter) and at full speed again once it stood still;
+  the build from before the counter did the same. A window that is seen is not yet timed. In the opening's
   name entry and new-game screens the game makes a camera for the moving grid behind them (a VDP2
   layer). The runs made there draw the same menus again, which changes nothing on the screen but takes
   the time.
-- Not with run-ahead, not while going a frame at a time or at another speed, and not while a readout or
-  the menu is on the picture. It needs the graphics card's picture (`--video gpu`, the default in a
-  window).
+- Not with run-ahead, not while going a frame at a time or at another speed, and not while the menu is
+  on the picture (a note or the FPS counter is drawn on the pictures in between too). It needs the
+  graphics card's picture (`--video gpu`, the default in a window).
 - By eye: not yet watched on a real screen at 60 or at 120, nor timed in a real window. Everything
   above was measured in pictures written to files.
 - 180 and 240 a second were left out: the maintainer's choice.
