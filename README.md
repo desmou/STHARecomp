@@ -35,7 +35,7 @@ played it in a window or listened to it yet.
 | Movies | The Sonic! Software Planning logo, the opening movie and the movie in the opening's scenes play, with sound. |
 | Title and new game | The title screen, the message for a new game and the name entry look right. |
 | The game | The opening's 3D scenes and their talk play, then the first mine in the first-person view: walking, turning, looking at what is ahead, the menu and the party's status. |
-| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for 9,000 frames, and two runs alike. |
+| Translation | Every block those runs reach is translated; the toolkit's check finds the translated code and the interpreter the same for all 27,000 frames of the recording, and two runs alike. |
 | Sound | Music and sound effects come out (the game's own sound driver, on the 68000) through the movies, the title and the mine, at a steady level with nothing clipped. Not listened to. |
 | Picture | The scenes drawn by the graphics card at twice the resolution look as they do in the original-resolution picture. |
 
