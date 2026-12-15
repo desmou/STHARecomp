@@ -166,9 +166,9 @@ Neither shows a window. `STHA_DATA` names another folder than `Data` for a test,
 ## Not there yet
 
 - Nobody has played through either launcher yet. On Windows, `--selftest` has set the game up from the
-  US disc (about five minutes) and the game has started from it with no window. On Ubuntu 22.04 under
-  WSL the Linux one has drawn its pages; its window, the file chooser, a dropped disc, Install and
-  playing have not been tried.
+  US disc (about five minutes), and `--play` has started it. On Ubuntu 22.04 under WSL the Linux one has
+  drawn its pages and, with `--selftest`, unpacked the tools and set the game up from the same disc;
+  its window, the file chooser, a dropped disc, Install and playing have not been tried.
 - No updates yet ([Updates](#updates)), and the Windows program is not signed (Windows SmartScreen may
   warn about it).
 - A `.chd` image is refused by the setup's disc check, though the game itself reads one.
