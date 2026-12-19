@@ -14,11 +14,11 @@
     }
   ],
   "start": {
-    "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "Shining-the-Holy-Ark-Recomp-Linux-x64"],
+    "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "shining-the-holy-ark-recomp"],
     "args": ["--play", "--game={input:game}"]
   },
   "prepare": {
-    "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "Shining-the-Holy-Ark-Recomp-Linux-x64"],
+    "program": ["Shining-the-Holy-Ark-Recomp-Windows-x64.exe", "shining-the-holy-ark-recomp"],
     "args": ["--prepare-content", "--game={input:game}"],
     "label": "Download build tools and build the game from your disc",
     "done": ["{data}/Installations/77f6c21fed8bcfed/MK-81306/ready"]
@@ -49,6 +49,7 @@
       "help": "Widescreen is experimental: the dungeons, battles and 3D scenes show more at the sides, where parts of the game were never made to be seen (the battles' rooms end there).",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Original (4:3)", "args": ["--aspect=4:3"]},
         {"label": "Widescreen (16:9, experimental)", "args": ["--aspect=16:9"]}
       ]
@@ -60,7 +61,7 @@
       "help": "Pictures in between the game's own 30 a second, drawn by the game with the camera part of the way, so walking, turning and the battles' camera go smoothly. 120 needs a fast computer and a screen of 120 Hz or more. Not with run-ahead. The game itself still runs as on the Saturn.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--smooth-motion=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--smooth-motion=off"]},
         {"label": "60 a second", "args": ["--smooth-motion=60"]},
         {"label": "120 a second", "args": ["--smooth-motion=120"]}
@@ -73,7 +74,7 @@
       "help": "Sharp fills the screen. Whole pixels keeps every Saturn line the same height, with a thin border. Smooth softens the pixels.",
       "in": "args",
       "choices": [
-        {"label": "In-game setting", "args": ["--scaling=menu"]},
+        {"label": "In-game setting", "args": []},
         {"label": "Sharp", "args": ["--scaling=sharp"]},
         {"label": "Whole pixels", "args": ["--scaling=whole"]},
         {"label": "Smooth", "args": ["--scaling=smooth"]}
@@ -86,6 +87,7 @@
       "help": "On stops tearing: each picture waits for the screen's next refresh. The game's speed doesn't change either way.",
       "in": "args",
       "choices": [
+        {"label": "In-game setting", "args": []},
         {"label": "Off", "args": ["--vsync=off"]},
         {"label": "On", "args": ["--vsync=on"]}
       ]

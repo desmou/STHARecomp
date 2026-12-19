@@ -1,0 +1,141 @@
+{
+  "console": "saturn",
+  "app": "Shining the Holy Ark Recomp",
+  "title": "Shining the Holy Ark",
+  "disc": "Shining the Holy Ark (USA)",
+  "region": "USA",
+  "serial": "MK-81306",
+  "system": "Sega Saturn",
+  "repository": "desmou/STHARecomp",
+  "files": "Shining-the-Holy-Ark-Recomp",
+  "id": "shining-the-holy-ark-recomp",
+  "env": "STHA",
+  "short": "stha",
+  "names": "ShiningTheHolyArkRecomp",
+  "program": "holyark",
+  "maintainer_folder": "shining-the-holy-ark-recomp",
+  "scripts": ["scripts/prepare_windows.ps1", "scripts/build_game.py"],
+  "linux_scripts": ["scripts/prepare_linux.sh"],
+  "picture": {"lines": 240, "ultrawide": false},
+  "display_hint": "Widescreen is experimental: the dungeons, battles and 3D scenes show more at the sides, where parts of the game were never made to be seen; the title and the films keep to 4:3.",
+  "disc_formats": ["cue", "iso"],
+  "build_time": "a few minutes",
+  "documents": ["THIRD_PARTY_NOTICES.md"],
+  "build_sources": [
+    "VERSION",
+    "satrecomp/COMMIT",
+    "games/holyark/game.cfg",
+    "games/holyark/src",
+    "games/holyark/movies",
+    "tools/dev.py",
+    "scripts/build_game.py"
+  ],
+  "carried": {
+    "folders": ["scripts/", "games/", "satrecomp/", "docs/"],
+    "files": ["tools/dev.py", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CONTRIBUTING.md", "VERSION"],
+    "left_out": ["satrecomp/android/"]
+  },
+  "options": [],
+  "settings": [
+    {
+      "name": "smooth",
+      "label": "Smooth motion",
+      "page": "display",
+      "slot": 2,
+      "store": "file",
+      "file": "settings.ini",
+      "key": "features.smooth_motion",
+      "moved_from": "smooth_motion",
+      "unchanged": ["--smooth-motion=menu"],
+      "choices": [
+        {"label": "Off", "value": "0", "play": "--smooth-motion=off"},
+        {"label": "60 a second", "value": "1", "play": "--smooth-motion=60"},
+        {"label": "120 a second", "value": "2", "play": "--smooth-motion=120"}
+      ],
+      "default": "0"
+    }
+  ],
+  "controls_table": {
+    "columns": ["SATURN", "KEYBOARD", "GAMEPAD"],
+    "rows": [
+      ["Directions", "Arrow keys", "D-pad"],
+      ["Start", "Enter", "Start"],
+      ["A, B, C", "Z, X, C", "West, south and east buttons"],
+      ["X, Y, Z", "A, S, D", "Left shoulder, north, right shoulder"],
+      ["L, R", "Q, E", "Triggers"]
+    ]
+  },
+  "art": {
+    "title": ["SATURN RECOMPILATION"],
+    "recomp": "lines",
+    "lines": [["SHINING THE", 27, 68, "heading", "white"], ["HOLY ARK", 25, 100, "title", "action"]],
+    "colors": {
+      "background": "#091124",
+      "panel": "#0d1930",
+      "input": "#14243e",
+      "white": "#eaf2fa",
+      "secondary": "#a3b7cc",
+      "accent": "#60d6f4",
+      "action": "#ffc454",
+      "action_pressed": "#eea83c",
+      "action_hover": "#ffd67c",
+      "ink": "#171b21",
+      "card_rule": "#2c4060",
+      "frame_edge": "#2c4060",
+      "field_edge": "#344c6c",
+      "sidebar_rule": "#2b3e5e",
+      "logo_mark": "#ffc454",
+      "footer": "#0f1c34",
+      "footer_rule": "#324868",
+      "disabled_text": "#8798b0",
+      "disabled_accent": "#293852",
+      "nav_current": "#183c60",
+      "nav_pressed": "#213c5e",
+      "nav_hover": "#1e3454",
+      "nav_rest": "#14243e",
+      "nav_rule": "#3d506c",
+      "button_edge": "#3c526e",
+      "hero_from": "#ff102242",
+      "hero_to": "#ff091228",
+      "hero_dots": "#2860d6f4",
+      "hero_grid": "#2860d6f4",
+      "hero_rows": "#2860d6f4",
+      "halo": "#4660d6f4",
+      "halo_edge": "#0060d6f4",
+      "ring": "#aa60d6f4",
+      "ring_light": "#c8eaf2fa",
+      "ring_red": "#e6ffc454",
+      "tick_major": "#5a60d6f4",
+      "tick_minor": "#3260d6f4",
+      "callout_line": "#aa60d6f4",
+      "callout_dot": "#e6ffc454",
+      "callout_low": "#5a60d6f4",
+      "sidebar_from": "#ff14284a",
+      "sidebar_to": "#ff0c162c",
+      "sidebar_corner": "#ff152a4e",
+      "sidebar_stripes": "#6e355680"
+    },
+    "emblem": {
+      "items": [
+        {"kind": "polygon", "points": [[0, -12], [-8, -3], [0, 12]], "color": "#ff60d6f4"},
+        {"kind": "polygon", "points": [[0, -12], [8, -3], [0, 12]], "color": "#ff18488c"}
+      ]
+    },
+    "picture": [
+      {"kind": "clip", "box": [345, 19, 630, 474], "items": [{"kind": "gradient", "box": [345, 19, 630, 475], "fill": [345, 19, 630, 474], "from": "#ff102242", "to": "#ff091228", "angle": 35}, {"kind": "dots", "x": [345, 975, 28], "y": [25, 493, 28], "size": 1.2, "color": "#406084b0"}, {"kind": "line", "points": [[525.7, 330], [115, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[540, 330], [170, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[554.3, 330], [225, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[568.6, 330], [280, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[582.9, 330], [335, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[597.2, 330], [390, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[611.5, 330], [445, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[625.8, 330], [500, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[640.1, 330], [555, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[654.4, 330], [610, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[668.7, 330], [665, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[683, 330], [720, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[697.3, 330], [775, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[711.6, 330], [830, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[725.9, 330], [885, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[740.2, 330], [940, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[754.5, 330], [995, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[768.8, 330], [1050, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[783.1, 330], [1105, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[797.4, 330], [1160, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[811.7, 330], [1215, 495]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 342], [975, 342]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 358], [975, 358]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 382], [975, 382]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 416], [975, 416]], "width": 1, "color": "#462e5280"}, {"kind": "line", "points": [[345, 458], [975, 458]], "width": 1, "color": "#462e5280"}, {"kind": "ellipse", "box": [758.452, 89.773, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [668.129, 101.543, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [482.065, 156.283, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [965.591, 80.741, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [836.731, 125.355, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [529.032, 185.296, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [856.602, 70.614, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [917.419, 269.871, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [770.495, 117.965, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [875.871, 100.995, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [768.086, 165.589, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [652.473, 199.255, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [385.118, 163.947, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [764.473, 155.736, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [968, 116.596, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [766.882, 35.306, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [740.989, 79.372, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [483.871, 95.247, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [357.419, 160.389, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [625.978, 224.71, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [431.484, 240.585, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [939.699, 225.804, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [922.237, 253.449, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [825.892, 93.058, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [516.387, 183.928, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [571.183, 293.957, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [946.925, 71.161, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [731.355, 87.036, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [822.882, 285.746, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [900.559, 45.159, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [565.763, 130.555, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [940.301, 92.784, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [559.742, 81.836, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [367.054, 66.782, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [531.441, 107.838, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [815.656, 276.714, 2.4, 2.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [787.355, 229.089, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [492.903, 104.553, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [361.634, 238.942, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [955.957, 244.69, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [715.699, 263.302, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [950.538, 184.475, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [807.828, 200.076, 2.4, 2.4], "color": "#dccde8ff"}, {"kind": "ellipse", "box": [724.129, 163.4, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [788.559, 280.819, 1.4, 1.4], "color": "#82cde8ff"}, {"kind": "ellipse", "box": [795.785, 53.097, 1.4, 1.4], "color": "#dccde8ff"}, {"kind": "glow", "box": [453, 6, 430, 340], "center": "#781e68aa", "edge": "#000e284e"}, {"kind": "ellipse", "box": [594, 310, 148, 20], "color": "#461e68aa"}, {"kind": "polygon", "points": [[668, 70], [598, 145], [646, 145]], "color": "#ff60d6f4"}, {"kind": "polygon", "points": [[668, 70], [646, 145], [690, 145]], "color": "#ffbeeefc"}, {"kind": "polygon", "points": [[668, 70], [690, 145], [738, 145]], "color": "#ff3ea0d6"}, {"kind": "polygon", "points": [[598, 145], [646, 145], [668, 281]], "color": "#ff2468b2"}, {"kind": "polygon", "points": [[646, 145], [690, 145], [668, 281]], "color": "#ff3e84be"}, {"kind": "polygon", "points": [[690, 145], [738, 145], [668, 281]], "color": "#ff18488c"}, {"kind": "line", "points": [[668, 70], [646, 145]], "width": 1, "color": "#96beeefc"}, {"kind": "line", "points": [[668, 70], [690, 145]], "width": 1, "color": "#96beeefc"}, {"kind": "line", "points": [[646, 145], [668, 281]], "width": 1, "color": "#96beeefc"}, {"kind": "line", "points": [[690, 145], [668, 281]], "width": 1, "color": "#96beeefc"}, {"kind": "line", "points": [[598, 145], [738, 145]], "width": 1, "color": "#96beeefc"}, {"kind": "line", "points": [[668, 70], [738, 145]], "width": 1.2, "color": "#c896e2fa"}, {"kind": "line", "points": [[738, 145], [668, 281]], "width": 1.2, "color": "#c896e2fa"}, {"kind": "line", "points": [[668, 281], [598, 145]], "width": 1.2, "color": "#c896e2fa"}, {"kind": "line", "points": [[598, 145], [668, 70]], "width": 1.2, "color": "#c896e2fa"}, {"kind": "polygon", "points": [[566, 70], [572, 96], [566, 122], [560, 96]], "color": "#ffffc454"}, {"kind": "polygon", "points": [[540, 96], [566, 90], [592, 96], [566, 102]], "color": "#ffffc454"}, {"kind": "polygon", "points": [[784, 222], [788, 238], [784, 254], [780, 238]], "color": "#ffffc454"}, {"kind": "polygon", "points": [[768, 238], [784, 234], [800, 238], [784, 242]], "color": "#ffffc454"}]}
+    ],
+    "icon": [
+      {"color": "#0d1930", "points": [[3, 0], [63, 0], [63, 53], [53, 63], [0, 63], [0, 4]]},
+      {"color": "#162c52", "points": [[3, 0], [51, 0], [0, 52], [0, 4]]},
+      {"color": "#ffc454", "points": [[47, 4], [59, 4], [56, 7], [44, 7]]},
+      {"color": "#60d6f4", "points": [[32, 11], [16, 28], [27, 28]]},
+      {"color": "#beeefc", "points": [[32, 11], [27, 28], [37, 28]]},
+      {"color": "#3ea0d6", "points": [[32, 11], [37, 28], [48, 28]]},
+      {"color": "#2468b2", "points": [[16, 28], [27, 28], [32, 59]]},
+      {"color": "#3e84be", "points": [[27, 28], [37, 28], [32, 59]]},
+      {"color": "#18488c", "points": [[37, 28], [48, 28], [32, 59]]},
+      {"color": "#ffc454", "points": [[14, 7], [15.6, 12.4], [21, 14], [15.6, 15.6], [14, 21], [12.4, 15.6], [7, 14], [12.4, 12.4]]},
+      {"color": "#ffc454", "points": [[51, 41.5], [52.1, 44.9], [55.5, 46], [52.1, 47.1], [51, 50.5], [49.9, 47.1], [46.5, 46], [49.9, 44.9]]}
+    ]
+  }
+}
