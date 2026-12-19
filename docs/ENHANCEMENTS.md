@@ -38,9 +38,9 @@ States: Not started, Under way, Done, Stopped (with the reason, and the question
 - **What a player sees**: each feature gets its document (`docs/RUMBLE.md`, `docs/WIDESCREEN.md`,
   `docs/SMOOTH_MOTION.md`, as Mega Man 8's), a line in the README's list of what the port adds, and its place
   in the launchers and `recomplauncher.json` where Mega Man 8 has it (widescreen and smooth motion on the
-  Options page and in RecompLauncher's settings; rumble in the game's own menu, on unless turned off). A change
-  to the game's sources or to a recording changes the name of a build: `python launcher/package.py --check`
-  then says what `prepare.done` in `recomplauncher.json` must become.
+  Display page and in RecompLauncher's settings; rumble in the game's own menu, on unless turned off). A change
+  to the game's sources or to a recording changes the name of a build: `python release/package.py --check`
+  then says what `prepare.done` in `recomplauncher.json` must become (`--write-manifest` writes it).
 
 ## Step 0: battles in a recording
 

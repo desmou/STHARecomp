@@ -31,13 +31,13 @@ Each can be turned off. With everything off the game runs as it did on the Satur
   Rumble on the Controls page of the menu turns it off.
 - **Widescreen (experimental).** The dungeons, the battles and the 3D scenes fill a 16:9 picture,
   with more of them at the sides; the windows, the party's status and the menus stay in the middle,
-  and the title and the movies keep to 4:3. Off by default: Widescreen on the launcher's Options
+  and the title and the movies keep to 4:3. Off by default: Aspect ratio on the launcher's Display
   page or the menu's Display page, or `--widescreen`. Parts of the game were never made to be seen
   at the sides: [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
 - **Smooth motion.** The 3D at 60 pictures a second, or 120 for a screen of 120 Hz or more, from the
   game's 30: the game itself draws the pictures in between, with the camera part of the way, so
   walking, turning and the battles' camera go smoothly. Off by default: Smooth motion on the
-  launcher's Options page or the menu's Display page. What moves by itself still moves at 30, and so
+  launcher's Display page or the menu's Display page. What moves by itself still moves at 30, and so
   do the far mountains outdoors: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures
   sent to the screen (FPS, amber), the Saturn's frames (GAME, green, 60 at full speed) and how many of
@@ -100,7 +100,7 @@ if anywhere, is not known yet.
 
 ## The launcher
 
-`python launcher/package.py` makes one program for Windows and one for Linux that carry this
+`python release/package.py` makes one program for Windows and one for Linux that carry this
 repository's sources, build the game from your own disc on your PC (in about six minutes, with the
 build tools they download once), and start it: [docs/LAUNCHER.md](docs/LAUNCHER.md). They are what a
 [release](https://github.com/desmou/STHARecomp/releases) holds, with `recomplauncher.json` for
@@ -166,7 +166,9 @@ to `build/holyark/`. Both are made from the game and are never committed.
 | `tools/dev.py` | The build steps for a system without make |
 | `tools/audit.sh` | Checks that nothing from the game is committed |
 | `scripts/` | A player's setup: the build tools, then the build from the disc (`build_game.py`) |
-| `launcher/` | The launchers for Windows and Linux, and `package.py`, which makes them |
+| `release/` | This game's part of the launchers (`game.json`: its names, colours, pictures and settings), `package.py`, which makes them, the release checks, the notes and the update key's public half |
+| `src/recomp-launcher/` | The shared launcher, taken whole by `scripts/update_launcher.py` (`src/recomp-launcher.txt` records the commit). Never changed here. |
+| `tests/` | The shared launcher's checks of this game |
 | `recomplauncher.json` | What RecompLauncher needs to know to set the game up and start it |
 
 ## License

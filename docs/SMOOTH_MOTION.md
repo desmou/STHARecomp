@@ -4,7 +4,7 @@ Part of [Shining the Holy Ark Recomp](../README.md).
 
 Off unless asked for. The game draws its 3D 30 times a second, as it did on the Saturn. With
 `--features smooth_motion=1`, Smooth motion on the Display page of the menu that Esc opens, or Smooth
-motion on the launcher's Options page, the game draws a picture in between each two, so the camera
+motion on the launcher's Display page, the game draws a picture in between each two, so the camera
 moves 60 times a second. `smooth_motion=2` makes three in between, for 120 on a screen of 120 Hz or
 more:
 
