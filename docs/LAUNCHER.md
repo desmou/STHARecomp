@@ -123,6 +123,20 @@ refuses to package while it is behind. The game is not in RecompLauncher's catal
 carry, the release check and the update feed. The shared launcher's own tests (in its repository) build both
 launchers for a made-up Saturn game and draw their pages.
 
+Checked from the real 0.1.0 release, in test folders on Windows 11 and in WSL (Ubuntu 24.04). 0.1.0 has no
+updater, so its players download 0.1.1 and open it. On Windows, with `dist/0.1.1-01900644ee02ec59` (shared launcher
+5717763; the final package, cfd5aa5, differs only in the list of discs of a game that has several): a standard
+installation that 0.1.0 had made and built, with a save, widescreen in `launcher.ini` and changed settings in the
+game's `settings.ini`. The downloaded 0.1.1, opened with no arguments, asked to update it; on Yes the files moved to
+`%APPDATA%` and `%LOCALAPPDATA%` with a link and `logs\moved.log`, the player told so; widescreen in `settings.ini`
+beside the game's own settings; the save byte for byte; built again (918 s, with other builds running) and
+`--verify` (the first 600 frames, every block run recompiled). A Portable folder, 0.1.1 copied over its program and
+opened: its files left in place, built again (544 s), `--verify`. On Linux, with an earlier package of this version
+(`dist/0.1.1-dfcf9cdaf02db5f6`, shared 2451b4c), the program opened from its download and answered Yes: the files
+moved from `~/.local/share/Shining the Holy Ark Recomp` to `shining-the-holy-ark-recomp` with a link, the same
+checks, built again (415 s), `--verify`. Not checked: a play past the first 600 frames with this launcher, with
+sound, or with a controller.
+
 ## Not there yet
 
 - The Windows program is not signed (Windows SmartScreen may warn about it).
