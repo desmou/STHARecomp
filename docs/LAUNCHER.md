@@ -125,7 +125,7 @@ launchers for a made-up Saturn game and draw their pages.
 
 Checked from the real 0.1.0 release, in test folders on Windows 11 and in WSL (Ubuntu 24.04). 0.1.0 has no
 updater, so its players download 0.1.1 and open it. On Windows, with `dist/0.1.1-01900644ee02ec59` (shared launcher
-5717763; the final package, cfd5aa5, differs only in the list of discs of a game that has several): a standard
+5717763; the final package, 6ee7c72, differs only in the list of discs of a game that has several): a standard
 installation that 0.1.0 had made and built, with a save, widescreen in `launcher.ini` and changed settings in the
 game's `settings.ini`. The downloaded 0.1.1, opened with no arguments, asked to update it; on Yes the files moved to
 `%APPDATA%` and `%LOCALAPPDATA%` with a link and `logs\moved.log`, the player told so; widescreen in `settings.ini`
