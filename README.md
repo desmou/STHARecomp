@@ -25,24 +25,38 @@ image is part of the port.
 
 Each can be turned off. With everything off the game runs as it did on the Saturn.
 
-- **Rumble.** The Saturn's pad had no motor, so this is new: in battle, a gamepad that can rumble
-  shakes when a party member is hurt, harder when one is knocked out, with a tap when an enemy is
-  destroyed, and long when a boss is beaten ([docs/RUMBLE.md](docs/RUMBLE.md)). On by default;
-  Rumble on the Controls page of the menu turns it off.
-- **Widescreen (experimental).** The dungeons, the battles and the 3D scenes fill a 16:9 picture,
-  with more of them at the sides; the windows, the party's status and the menus stay in the middle,
-  and the title and the movies keep to 4:3. Off by default: Aspect ratio on the launcher's Display
-  page or the menu's Display page, or `--widescreen`. Parts of the game were never made to be seen
-  at the sides: [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
+- **Rumble.** The Saturn's pad had no motor, so this is new: in battle, a gamepad that can rumble shakes
+  when a party member is hurt, harder when one is knocked out, with a tap when an enemy is destroyed, and
+  long when a boss is beaten ([docs/RUMBLE.md](docs/RUMBLE.md)). High by default; Rumble on the Controls
+  tab makes it Medium, Low or Off.
+- **Widescreen (experimental).** The dungeons, the battles and the 3D scenes fill a 16:9 picture, with
+  more of them at the sides; the windows, the party's status and the menus stay in the middle, and the
+  title and the movies keep to 4:3. Off by default: Aspect ratio on the Display tab, or `--widescreen`.
+  Parts of the game were never made to be seen at the sides: [docs/WIDESCREEN.md](docs/WIDESCREEN.md).
 - **Smooth motion.** The 3D at 60 pictures a second, or 120 for a screen of 120 Hz or more, from the
-  game's 30: the game itself draws the pictures in between, with the camera part of the way, so
-  walking, turning and the battles' camera go smoothly. Off by default: Smooth motion on the
-  launcher's Display page or the menu's Display page. What moves by itself still moves at 30, and so
-  do the far mountains outdoors: [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
+  game's 30: the game itself draws the pictures in between, with the camera part of the way, so walking,
+  turning and the battles' camera go smoothly. Original by default: Frame rate on the Display tab. What
+  moves by itself still moves at 30, and so do the far mountains outdoors:
+  [docs/SMOOTH_MOTION.md](docs/SMOOTH_MOTION.md).
 - **FPS counter.** Three rates in the picture's top left corner, over the last second: the pictures
   sent to the screen (FPS, amber), the Saturn's frames (GAME, green, 60 at full speed) and how many of
   the pictures were new (NEW, blue): 30 in the 3D without smooth motion, 60 or 120 with it while the
-  camera moves. Off by default: FPS counter on the menu's Display page.
+  camera moves. Off by default: FPS counter on the Interface tab.
+
+## Settings
+
+Every setting is in three places, under the same name, with the same choices and default: the launcher's
+tabs, the game's menu (Esc while playing) and RecompLauncher's settings. A change takes effect at once,
+but Window size, CRT output and CRT screen take effect when the game next starts.
+
+| Tab | Settings |
+| --- | --- |
+| Controls | Rumble (Off, Low, Medium, High), Run-ahead, Touch controls |
+| Display | Window mode (Windowed, Fullscreen, Borderless), Window size (2x to 6x), Scaling mode (Fit, Whole pixels, Stretch), Frame rate (Original, 60 or 120 fps), Aspect ratio (Original (4:3), Widescreen (16:9, experimental), Square pixels), VSync, CRT output, CRT screen |
+| Graphics | Scaling filter (Sharp, Smooth, CRT and scanline shaders, xBRZ, ScaleFX, your own) |
+| Interface | FPS counter |
+
+Window size counts times the Saturn's 240 lines, written 2x to 6x: the menu's letters have no ×.
 
 ## The disc
 
@@ -87,7 +101,7 @@ What the toolkit needed for this game, and has now (`satrecomp/COMMIT`):
 - Smooth motion drawn by the game itself (`Game::betweenRuns`): after a frame in which the VDP1 drew
   a picture, the frames that made it run again from a copy of the machine, with the game's camera
   part of the way; what the VDP1 draws then is shown in between, and the machine is put back.
-- An FPS counter on the Display page, and the readout drawn on the pictures in between as well, so that a
+- An FPS counter (the menu's Interface tab), and the readout drawn on the pictures in between as well, so that a
   note on the screen (or the counter) no longer stops smooth motion.
 
 Rumble, widescreen, smooth motion and the FPS counter are made: [docs/ENHANCEMENTS.md](docs/ENHANCEMENTS.md)

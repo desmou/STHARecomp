@@ -3,19 +3,19 @@
 Part of [Shining the Holy Ark Recomp](../README.md).
 
 Off unless asked for. The game draws its 3D 30 times a second, as it did on the Saturn. With
-`--features smooth_motion=1`, Smooth motion on the Display page of the menu that Esc opens, or Smooth
-motion on the launcher's Display page, the game draws a picture in between each two, so the camera
-moves 60 times a second. `smooth_motion=2` makes three in between, for 120 on a screen of 120 Hz or
-more:
+`--features smooth_motion=1`, or Frame rate's 60 fps on the Display tab of the launcher, of the menu
+that Esc opens or of RecompLauncher, the game draws a picture in between each two, so the camera
+moves 60 times a second. `smooth_motion=2` (120 fps) makes three in between, for 120 on a screen of
+120 Hz or more:
 
 ```sh
 python tools/dev.py run -- --features smooth_motion=1
 ```
 
-To see it working, turn on FPS counter on the same Display page (or add `fps_counter=1` to the
-features). NEW, the third of its rates, counts the pictures that were new: 30 a second in the 3D with
-smooth motion off, 60 or 120 with it while the camera moves, and back to 30 where it stands still. FPS
-is the pictures sent to the screen, new or not, and GAME the Saturn's frames, 60 at full speed.
+To see it working, turn on FPS counter on the Interface tab (or add `fps_counter=1` to the features).
+NEW, the third of its rates, counts the pictures that were new: 30 a second in the 3D with smooth
+motion off, 60 or 120 with it while the camera moves, and back to 30 where it stands still. FPS is the
+pictures sent to the screen, new or not, and GAME the Saturn's frames, 60 at full speed.
 
 Nothing is guessed from the pictures, as a television's motion smoothing does. The game draws the
 pictures in between itself, and the game itself runs exactly as before:
