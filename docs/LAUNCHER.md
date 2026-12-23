@@ -162,6 +162,15 @@ moved from `~/.local/share/Shining the Holy Ark Recomp` to `shining-the-holy-ark
 checks, built again (415 s), `--verify`. Not checked: a play past the first 600 frames with this launcher, with
 sound, or with a controller.
 
+Checked again with the final package (shared launcher cff15ae) on 2026-12-23, the same way. From the real 0.1.0 on
+Windows, a standard installation (the download opened with no arguments, Yes) and a Portable folder (0.1.1 copied
+over its program), each with full screen, widescreen and the earlier Scaling's smooth: the settings moved to the
+standard's names (Window mode Fullscreen, Aspect ratio, Scaling filter Smooth), the save byte for byte, built again
+(938 s with other builds running, and 470 s), `--verify`. On Linux the same (built again in 466 s). From empty
+folders: RecompLauncher's setup (16.3 min with other builds running, with the build tools this PC keeps for every
+recomp) and a Portable setup with those hidden, so that it downloaded them from their publisher (8.5 min), each
+`--verify`.
+
 ## Not there yet
 
 - The Windows program is not signed (Windows SmartScreen may warn about it).
